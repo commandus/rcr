@@ -239,7 +239,7 @@ target_include_directories(mkdb PRIVATE ${BACKEND_DB_INC} ${Protobuf_INCLUDE_DIR
 #
 # box
 #
-add_executable(box cli/box.cpp	${ARGTABLE}	StockOperation.cpp)
+add_executable(box cli/box.cpp	${ARGTABLE}	StockOperation.cpp third-party/file-helper.cpp)
 target_link_libraries(box PRIVATE ${TOUPPER_LIBS} ${LIBINTL})
 target_include_directories(box PRIVATE ${ODB_LIBODB_INCLUDE_DIRS} )
 

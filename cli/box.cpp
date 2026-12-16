@@ -7,10 +7,15 @@
 #include "argtable3/argtable3.h"
 
 #include "StockOperation.h"
+#include "file-helper.h"
 
 // i18n
 #include <libintl.h>
 #define _(String) gettext (String)
+
+#ifdef _MSC_VER
+#include <Windows.h>
+#endif
 
 const char* progname = "box";
 
@@ -73,10 +78,24 @@ int parseCmd(
 
 int main(int argc, char** argv) {
     // I18N
-    setlocale(LC_ALL, "");
-    // bindtextdomain(progname, "/usr/share/locale");
-    // bind_textdomain_codeset(progname, "UTF-8");
+    setlocale(LC_CTYPE, ".UTF8");
+#ifdef _MSC_VER
+    std::string p = getProgramDir() + "\\locale\\";
+    if (file::isDirectory(p.c_str()))
+        bindtextdomain(progname, p.c_str());
+    else {
+        p = getProgramDir() + "\\..\\locale\\";
+        bindtextdomain(progname, p.c_str());    //  "C:\\git\\rcr\\locale"
+    }
+#else
+    bindtextdomain(progname, "/usr/share/locale");
+#endif
+    bind_textdomain_codeset(progname, "UTF-8");
     textdomain(progname);
+#ifdef _MSC_VER
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+#endif
 
     BoxConfig config;
     int r;

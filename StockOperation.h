@@ -1,7 +1,3 @@
-//
-// Created by andrei on 14.03.23.
-//
-
 #ifndef RCR_STOCKOPERATION_H
 #define RCR_STOCKOPERATION_H
 

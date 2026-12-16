@@ -1,10 +1,5 @@
-//
-// Created by andrei on 20.03.23.
-//
-
 #ifndef RCR_BOXNAME_H
 #define RCR_BOXNAME_H
-
 
 #include <cstdint>
 #include <string>

@@ -1,10 +1,6 @@
 /*
  * RcrCredentials.h
- *
- *  Created on: 18.02.2016
- *      Author: andrei
  */
-
 #ifndef OTPCREDENTIALSAUTHENTIFICATOR_H_
 #define OTPCREDENTIALSAUTHENTIFICATOR_H_
 

@@ -749,9 +749,6 @@ int RcrImpl::loadDictionaries(
     try {
         odb::result<rcr::Symbol> qs(mDb->query<rcr::Symbol>(odb::query<rcr::Symbol>::id != 0));
         for (odb::result<rcr::Symbol>::iterator i(qs.begin()); i != qs.end(); i++) {
-#ifdef ENABLE_DB_DEBUG
-            std::cout << i->id() << " " << i->description() << std::endl;
-#endif
             rcr::Symbol *sym = retVal->add_symbol();
             sym->CopyFrom(*i);
         }

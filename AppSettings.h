@@ -1,7 +1,3 @@
-//
-// Created by andrei on 16.03.23.
-//
-
 #ifndef RCR_APPSETTINGS_H
 #define RCR_APPSETTINGS_H
 
