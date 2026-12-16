@@ -7,3 +7,5 @@
 #define SWAP_BYTES_4(x) be32toh(x)
 #define SWAP_BYTES_8(x) be64toh(x)
 #endif
+
+#define PROTO_WITH_PRIMITIVE_FLAG_VERSION 7026000

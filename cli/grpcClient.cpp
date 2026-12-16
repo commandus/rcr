@@ -26,7 +26,11 @@ static std::string message2Json(
 {
     google::protobuf::util::JsonPrintOptions formattingOptions;
     formattingOptions.add_whitespace = true;
+#if(PROTOBUF_VERSION < PROTO_WITH_PRIMITIVE_FLAG_VERSION)
     formattingOptions.always_print_primitive_fields = true;
+#else
+    formattingOptions.always_print_fields_with_no_presence = true;
+#endif
     formattingOptions.preserve_proto_field_names = true;
     std::string r;
     google::protobuf::util::MessageToJsonString(message, &r, formattingOptions);
@@ -127,7 +131,11 @@ int32_t RcrClient::cardQuery(
     } else {
         google::protobuf::util::JsonPrintOptions formattingOptions;
         formattingOptions.add_whitespace = true;
+#if(PROTOBUF_VERSION < PROTO_WITH_PRIMITIVE_FLAG_VERSION)
         formattingOptions.always_print_primitive_fields = true;
+#else
+        formattingOptions.always_print_fields_with_no_presence = true;
+#endif
         formattingOptions.preserve_proto_field_names = true;
 
         if (response.cards().cards_size() == 0) {

@@ -1,6 +1,6 @@
 #include "login-plugin.h"
 #include <algorithm>
-#include "utilfile.h"
+#include "file-helper.h"
 
 #define FUNC_NAME_INIT              "pluginInit"
 #define FUNC_NAME_DONE              "pluginDone"
@@ -115,7 +115,7 @@ int LoginPlugins::load(
 {
     std::vector<std::string> files;
     // Load .so files. flags: 0- as is file name, 1- full path
-    util::filesInPath(pluginDirectory, suffix, 1, &files);
+    file::filesInPath(pluginDirectory, suffix, 1, &files);
     // sort alphabetically by file name
     std::sort(files.begin(), files.end());
     int count = 0;

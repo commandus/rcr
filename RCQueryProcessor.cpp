@@ -307,7 +307,8 @@ int RCQueryProcessor::saveCard(
                         // set properties
                         setProperties(db, t, cardRequest, card.id(), dictionaries);
                     }
-                    uint64_t packageId = setQuantity(db, t, packageId, card.id(), cardRequest.box(), cardRequest.qty());
+                    uint64_t packageId = 0;
+                    packageId = setQuantity(db, t, packageId, card.id(), cardRequest.box(), cardRequest.qty());
                     updateBoxOnInsert(db, t, cardRequest.box(), "");
                     add2log(db, oper->symbol(), userId, packageId, cardRequest.qty());
                 }

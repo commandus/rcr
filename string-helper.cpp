@@ -1,19 +1,13 @@
-//
-// Created by andrei on 14.03.23.
-//
-
 #include "string-helper.h"
 #include <sstream>
-#include <fstream>
-
-#include <unicode/unistr.h>
 
 #include <google/protobuf/util/json_util.h>
-
 #ifdef _MSC_VER
- #include <windows.h>
+#include <windows.h>
 #endif
 
+#ifdef ENABLE_ICU
+#include <unicode/unistr.h>
 std::string toUpperCase(const std::string &value)
 {
     std::string r;
@@ -21,12 +15,43 @@ std::string toUpperCase(const std::string &value)
 #ifdef _MSC_VER
     if (r.empty())
         CharUpperA((LPSTR)r.c_str());
-#endif        
+#endif
     if (r.empty())
         return value;
     else
-        return r;    
+        return r;
 }
+#else
+
+#include <utf8proc.h>
+
+std::string toUpperCase(const std::string &value)
+{
+    std::string r;
+    r.reserve(value.size());
+
+    const auto* ptr = reinterpret_cast<const utf8proc_uint8_t*>(value.data());
+    utf8proc_ssize_t len = value.size();
+    utf8proc_ssize_t pos = 0;
+
+    while (pos < len) {
+        utf8proc_int32_t codepoint;
+        utf8proc_ssize_t bytes = utf8proc_iterate(ptr + pos, len - pos, &codepoint);
+        if (bytes < 0) break;
+
+        utf8proc_int32_t upper = utf8proc_toupper(codepoint);
+        utf8proc_uint8_t buf[4];
+        utf8proc_ssize_t outBytes = utf8proc_encode_char(upper, buf);
+        r.append(reinterpret_cast<char*>(buf), outBytes);
+
+        pos += bytes;
+    }
+    if (r.empty())
+        return value;
+    else
+        return r;
+}
+#endif
 
 //
 // Split strings
@@ -60,7 +85,11 @@ std::string pb2JsonString(
 {
     google::protobuf::util::JsonPrintOptions formattingOptions;
     formattingOptions.add_whitespace = true;
+#if(PROTOBUF_VERSION < PROTO_WITH_PRIMITIVE_FLAG_VERSION)
     formattingOptions.always_print_primitive_fields = true;
+#else
+    formattingOptions.always_print_fields_with_no_presence = true;
+#endif
     formattingOptions.preserve_proto_field_names = true;
     std::string r;
     google::protobuf::util::MessageToJsonString(message, &r, formattingOptions);

@@ -93,6 +93,13 @@ static bool sqliteFillOutDatabase(
             symbol.set_description(MeasureUnit::description(locale, v));
             symbol.set_unit(MeasureUnit::unit(locale, v));
             symbol.set_pow10(MeasureUnit::pow10(v));
+#ifdef ENABLE_DB_DEBUG
+            std::cout
+                << symbol.sym() << " "
+                << symbol.description() << " "
+                << symbol.unit() << " "
+                << symbol.pow10() << std::endl;
+#endif
             db.persist(symbol);
             v = (COMPONENT) ((int) v + 1);
         }

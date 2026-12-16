@@ -6,9 +6,11 @@
 # -DENABLE_PG=on 		enable PostgreSQL
 # -DENABLE_HTTP=on 		enable embedded HTTP server
 # -DENABLE_PLUGINS=off	enable plugin example
+# -DTOUPPER_ICU=on   	libicu instead of utf8proc
+# -DENABLE_DB_DEBUG=off print database debug info
 #
 
-set(VCPKG_INC "/git/vcpkg/installed/x64-windows/include")
+set(CMAKE_TOOLCHAIN_FILE "C:/git/vcpkg/scripts/buildsystems/vcpkg.cmake")
 
 #
 # -------------------- Do not edit below this line --------------------
@@ -19,6 +21,14 @@ set(PROJECT_NAME "rcr")
 project(${PROJECT_NAME} VERSION 1.4)
 
 set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake ${CMAKE_MODULE_PATH})
+
+#
+# Windows and MSVC
+#
+add_compile_definitions(NOMINMAX)
+if(MSVC)
+	add_compile_options(/utf-8)
+endif()
 
 #
 # Setting up i18l & l10n
@@ -78,11 +88,28 @@ endif()
 	ADD_CUSTOM_TARGET(translations ALL DEPENDS ${MO_FILES})
 ENDIF()
 
+
 #
 # Unicode toUpper()
 #
-find_package(ICU 61.0 COMPONENTS uc i18n REQUIRED)
-set(ICU_LIBS ICU::uc ICU::i18n)
+if(TOUPPER_ICU)
+	find_package(ICU 61.0 COMPONENTS uc i18n REQUIRED)
+	set(TOUPPER_LIBS ICU::uc ICU::i18n)
+	set(DEFS ${DEFS} "ENABLE_ICU")
+else ()
+	if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
+		# find_package(unofficial-utf8proc CONFIG REQUIRED)
+		find_library(LIBUTF8PROC NAMES utf8proc.lib)
+		set(TOUPPER_LIBS ${LIBUTF8PROC})
+	else()
+		find_package(utf8proc CONFIG REQUIRED)
+		set(TOUPPER_LIBS utf8proc::utf8proc)
+	endif()
+endif()
+
+if(ENABLE_DB_DEBUG)
+	set(DEFS ${DEFS} "ENABLE_DB_DEBUG")
+endif()
 
 #
 # xlsx load
@@ -94,28 +121,37 @@ set(XLSX_LIBS xlnt::xlnt)
 # ODB requires 11, 14, not compile 17 (on MSVC for instance)
 # gRPC 1.24 requires C++11, gRPC 1.53 requires 17
 # odb does not work on C++17 (throw)
-# 
-set(CMAKE_CXX_STANDARD 14)
+#
+set(CMAKE_CXX_STANDARD 17)
 
 option(ENABLE_SQLITE "Build with Sqlite3" ON)
-option(ENABLE_PG "Build with PostgreSQL}" OFF)
+option(ENABLE_PG "Build with Postgres}" OFF)
 option(ENABLE_HTTP "Build with HTTP JSON server" ON)
 option(ENABLE_PLUGINS "Build plugins" OFF)
+option(TOUPPER_ICU "Use libicu instead of utf8proc to implement toupper" OFF)
+option(ENABLE_DB_DEBUG "Print database debug info to stderr" OFF)
 
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
-find_package(Protobuf REQUIRED)
+find_package(protobuf CONFIG REQUIRED)
 find_package(gRPC REQUIRED)
 
 set(GRPC_LIBS gRPC::grpc++)
 
-if(ENABLE_SQLITE)
-	find_package(ODB REQUIRED OPTIONAL_COMPONENTS sqlite)
-endif()
+if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
+	# vcpkg contains 2.4 with C++ 14 support but gRPC requires C++17
+	# Install ODB 2.6 manually from the zip archive into c:/lib, c:/mingw, c:/include
+	set(ODB_LIBODB_LIBRARIES "C:/lib/odb.lib" "C:/lib/odb-sqlite.lib")
+	set(ODB_LIBODB_INCLUDE_DIRS "C:/include")
+else()
+	if(ENABLE_SQLITE)
+		find_package(ODB REQUIRED OPTIONAL_COMPONENTS sqlite)
+	endif()
 
-if(ENABLE_PG)
-	find_package(ODB REQUIRED OPTIONAL_COMPONENTS pg)
+	if(ENABLE_PG)
+		find_package(ODB REQUIRED OPTIONAL_COMPONENTS pg)
+	endif()
 endif()
 
 if(ENABLE_HTTP)
@@ -125,11 +161,11 @@ if(ENABLE_HTTP)
 	set(SVC_EXTRA_DEFS ENABLE_HTTP)
 endif()
 
-set (ARGTABLE "third-party/argtable3/argtable3.c")
+set(ARGTABLE "third-party/argtable3/argtable3.c")
 
 if(ENABLE_SQLITE)
 	set(ODB_DATABASE "sqlite")
-	set(DEFS "ENABLE_SQLITE")
+	set(DEFS ${DEFS} "ENABLE_SQLITE")
 	if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
 		find_package(unofficial-sqlite3 CONFIG REQUIRED)
 		set(BACKEND_DB_LIB unofficial::sqlite3::sqlite3)
@@ -142,7 +178,7 @@ endif ()
 
 if(ENABLE_PG)
 	set(ODB_DATABASE "pgsql")
-	set(DEFS "ENABLE_PG")
+	set(DEFS ${DEFS} "ENABLE_PG")
 	if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
 		find_package(unofficial-postgresql CONFIG REQUIRED)
 		set(BACKEND_DB_LIB unofficial::PostgreSQL::PostgreSQL)
@@ -174,12 +210,12 @@ endif()
 #
 set(RCR_LIB_SRC
 	${GEN_GRPC_SRC}
-	third-party/utilfile.cpp third-party/utilstring.cpp
+	third-party/file-helper.cpp third-party/utilstring.cpp
 	string-helper.cpp RcrCredentials.cpp RCQuery.cpp RCQueryProcessor.cpp MeasureUnit.cpp StockOperation.cpp QueryProperties.cpp
 	AppSettings.cpp SpreadSheetHelper.cpp BoxName.cpp
 )
 add_library(rcr STATIC ${RCR_LIB_SRC})
-target_link_libraries(rcr PRIVATE ${OS_SPECIFIC_LIBS} gRPC::grpc++ ${Protobuf_LIBRARIES} ${ICU_LIBS} ${XLSX_LIBS}
+target_link_libraries(rcr PRIVATE ${OS_SPECIFIC_LIBS} gRPC::grpc++ protobuf::libprotobuf ${TOUPPER_LIBS} ${XLSX_LIBS}
 	${SSL_LIBS} ${LIBINTL}
 )
 target_compile_definitions(rcr PRIVATE ${DEFS})
@@ -194,8 +230,8 @@ set(MKDB_SRC
 	${ARGTABLE}
 )
 add_executable(mkdb ${MKDB_SRC})
-target_link_libraries(mkdb PRIVATE ${BACKEND_DB_LIB} ${OS_SPECIFIC_LIBS} ${Protobuf_LIBRARIES}
-	${ICU_LIBS} ${ODB_LIBODB_LIBRARIES} ${ODB_SQLITE_LIBRARIES} ${GRPC_LIBS} rcr
+target_link_libraries(mkdb PRIVATE ${BACKEND_DB_LIB} ${OS_SPECIFIC_LIBS} protobuf::libprotobuf
+	${TOUPPER_LIBS} ${ODB_LIBODB_LIBRARIES} ${ODB_SQLITE_LIBRARIES} ${GRPC_LIBS} rcr
 )
 target_compile_definitions(mkdb PRIVATE ${DEFS})
 target_include_directories(mkdb PRIVATE ${BACKEND_DB_INC} ${Protobuf_INCLUDE_DIRS} ${ODB_LIBODB_INCLUDE_DIRS} )
@@ -204,7 +240,8 @@ target_include_directories(mkdb PRIVATE ${BACKEND_DB_INC} ${Protobuf_INCLUDE_DIR
 # box
 #
 add_executable(box cli/box.cpp	${ARGTABLE}	StockOperation.cpp)
-target_link_libraries(box PRIVATE ${ICU_LIBS} ${LIBINTL})
+target_link_libraries(box PRIVATE ${TOUPPER_LIBS} ${LIBINTL})
+target_include_directories(box PRIVATE ${ODB_LIBODB_INCLUDE_DIRS} )
 
 #
 # rcr-svc
@@ -217,11 +254,11 @@ add_executable(rcr-svc svc/daemonize.cpp svc/passphrase.cpp svc/SSLValidator.cpp
 	${GEN_SRC} ${ARGTABLE} ${SVC_EXTRA_SRC} gen/odb-views-odb.cxx
 )
 target_link_libraries(rcr-svc PRIVATE
-	rcr ${BACKEND_DB_LIB} ${OS_SPECIFIC_LIBS} ${ICU_LIBS} ${ODB_LIBODB_LIBRARIES} ${ODB_SQLITE_LIBRARIES}
-	gRPC::grpc++ ${Protobuf_LIBRARIES} ${XLSX_LIBS}	${SSL_LIBS} ${SVC_EXTRA_LIB}
+	rcr ${BACKEND_DB_LIB} ${OS_SPECIFIC_LIBS} ${TOUPPER_LIBS} ${ODB_LIBODB_LIBRARIES} ${ODB_SQLITE_LIBRARIES}
+	gRPC::grpc++ protobuf::libprotobuf ${XLSX_LIBS}	${SSL_LIBS} ${SVC_EXTRA_LIB}
 )
 target_compile_definitions(rcr-svc PRIVATE ${DEFS} ${SVC_EXTRA_DEFS})
-target_include_directories(rcr-svc PRIVATE ${BACKEND_DB_INC} ${Protobuf_INCLUDE_DIRS} ${ODB_LIBODB_INCLUDE_DIRS} )
+target_include_directories(rcr-svc PRIVATE ${BACKEND_DB_INC} ${Protobuf_INCLUDE_DIRS} ${ODB_LIBODB_INCLUDE_DIRS})
 
 #
 # rcr-cli
@@ -232,22 +269,22 @@ set(RCR_CLI_SRC
 	${GEN_GRPC_SRC} ${ARGTABLE}
 )
 add_executable(rcr-cli ${RCR_CLI_SRC})
-target_link_libraries(rcr-cli PRIVATE ${OS_SPECIFIC_LIBS} rcr gRPC::grpc++ ${Protobuf_LIBRARIES} ${ICU_LIBS} ${XLSX_LIBS}
+target_link_libraries(rcr-cli PRIVATE ${OS_SPECIFIC_LIBS} rcr gRPC::grpc++ protobuf::libprotobuf ${TOUPPER_LIBS} ${XLSX_LIBS}
 	${SSL_LIBS} ${LIBINTL}
 )
 target_compile_definitions(rcr-cli PRIVATE ${DEFS})
-target_include_directories(rcr-cli PRIVATE ${BACKEND_DB_INC} ${Protobuf_INCLUDE_DIRS} ${ODB_LIBODB_INCLUDE_DIRS} rcr )
+target_include_directories(rcr-cli PRIVATE ${BACKEND_DB_INC} ${Protobuf_INCLUDE_DIRS} ${ODB_LIBODB_INCLUDE_DIRS} rcr)
 
 #
 # Plugins
 #
 if(ENABLE_PLUGINS)
 	find_library(libldap NAMES libldap)
-	set (SRC_PLUGIN_LOGIN_AD
+	set(SRC_PLUGIN_LOGIN_AD
 		example-plugins/login-ad.cpp
 	)
 	if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
-		set (OS_SPECIFIC_LIBS wsock32 ws2_32 Userenv)
+		set(OS_SPECIFIC_LIBS wsock32 ws2_32 Userenv)
 	endif ()
 	add_library(login-ad SHARED ${SRC_PLUGIN_LOGIN_AD})
 	target_link_libraries(login-ad ldap ${OS_SPECIFIC_LIBS})
@@ -260,18 +297,18 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
 	set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
 
 	if(ENABLE_MQTT)
-		set (OS_SPECIFIC_LIBS wsock32 ws2_32 Userenv iphlpapi)
+		set(OS_SPECIFIC_LIBS wsock32 ws2_32 Userenv iphlpapi)
 	else()
-		set (OS_SPECIFIC_LIBS wsock32 ws2_32 Userenv)
+		set(OS_SPECIFIC_LIBS wsock32 ws2_32 Userenv)
 	endif()
 endif()
 
 set (LNS_DEF ${LNS_DEF} )
 if (ENABLE_LISTENER_UDP)
-	set (LNS_DEF ${LNS_DEF} ENABLE_LISTENER_UDP )
+	set(LNS_DEF ${LNS_DEF} ENABLE_LISTENER_UDP )
 endif()
 if (ENABLE_LISTENER_EMBEDDED)
-	set (LNS_DEF ${LNS_DEF} ENABLE_LISTENER_EMBEDDED )
+	set(LNS_DEF ${LNS_DEF} ENABLE_LISTENER_EMBEDDED )
 endif()
 
 #
@@ -312,18 +349,31 @@ include(CPack)
 #
 # Tests
 #
-if (NOT CMAKE_SYSTEM_NAME STREQUAL "Windows")
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Windows")
 	add_subdirectory(gtests)
 endif()
 
-if(ENABLE_SQLITE)
-	message("Sqlite enabled")
-endif ()
+message("ODB lib: ${ODB_LIBODB_LIBRARIES} includes: ${ODB_LIBODB_INCLUDE_DIRS}")
+message("Protobuf lib: ${Protobuf_LIBRARY} includes: ${Protobuf_INCLUDE_DIRS}")
+
+if(TOUPPER_ICU)
+	message("toupper: libicu selected instead of libutf8proc")
+else()
+	message("toupper: libutf8proc")
+endif()
 
 if(ENABLE_PG)
-	message("PostgreSQL enabled")
-endif ()
+	message("Backend: PostgreSQL")
+endif()
+
+if(ENABLE_SQLITE)
+	message("Backend: SQLite3")
+endif()
 
 if(ENABLE_HTTP)
 	message("Embedded HTTP JSON server enabled")
-endif ()
+endif()
+
+if(ENABLE_DB_DEBUG)
+	message("Print database debug info enabled")
+endif()

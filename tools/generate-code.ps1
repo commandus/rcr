@@ -7,7 +7,7 @@ $ODB_DATABASE_NAME = $($args[1])
 $PROTOBUF_INC = "C:\git\vcpkg\installed\x64-windows\include"
 $DEST = "."
 $GEN = "gen"
-$ODB_OPT_DIR = "odb"
+$ODB_OPT_DIR = "C:\\include"
 $DT = Get-Date -F "yyyy-MM-dd hh:mm"
 $GEN_HDR_PB = "$GEN/rcr.pb.h"
 $HVIEWS = "odb/odb-views.h"
@@ -32,9 +32,11 @@ function Add-Proto {
     param (
         $OutputDir, $IncludeDir, $ProtoFile, $PluginFile
     )
+    Write-Output("protoc -I $IncludeDir --cpp_out=$OutputDir $ProtoFile")
     # Seriaization
     protoc -I $IncludeDir --cpp_out=$OutputDir $ProtoFile
     # gRPC
+    Write-Output("protoc -I $IncludeDir -I $PROTOBUF_INC --grpc_out=$OutputDir --plugin=protoc-gen-grpc=$PluginFile $ProtoFile")
     protoc -I $IncludeDir -I $PROTOBUF_INC --grpc_out=$OutputDir --plugin=protoc-gen-grpc=$PluginFile $ProtoFile
 }
 
@@ -92,12 +94,13 @@ function Add-Odb {
         "  // @@protoc_insertion_point(--class_scope:`$1.`$2)`r`n$PRECLASS" | Set-Content $HeadefFile
 }
 
+# Note: set -std=c++14 for older mingw gcc, -std=c++17 for new versions
 function Odb-Db {
     param (
         $Driver, $OutDir, $SetDef, $HeaderFile
     )
-    Write-Output("odb -o $OutDir -d $Driver -x -std=c++14 --options-file odb\options.pgsql --fkeys-deferrable-mode not_deferrable --generate-query --generate-schema -I . -I $ODB_OPT_DIR -I $PROTOBUF_INC $SetDef $HeaderFile")
-    odb -o $OutDir -d $Driver -x -std=c++14 --options-file odb\options.pgsql --fkeys-deferrable-mode not_deferrable --generate-query --generate-schema -I . -I $ODB_OPT_DIR -I $PROTOBUF_INC $SetDef $HeaderFile
+    Write-Output("odb -o $OutDir -d $Driver -x -std=c++17 --options-file odb\options.pgsql --fkeys-deferrable-mode not_deferrable --generate-query --generate-schema -I . -I odb -I $ODB_OPT_DIR -I $PROTOBUF_INC $SetDef $HeaderFile")
+    odb -o $OutDir -d $Driver -x -std=c++17 --options-file odb\options.pgsql --fkeys-deferrable-mode not_deferrable --generate-query --generate-schema -I . -I odb -I $ODB_OPT_DIR -I $PROTOBUF_INC $SetDef $HeaderFile
 }
 
 New-Item -ItemType Directory -Force -Path $GEN | Out-Null

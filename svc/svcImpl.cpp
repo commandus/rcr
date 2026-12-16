@@ -26,6 +26,9 @@
 #ifdef ENABLE_PG
 #include <odb/pgsql/database.hxx>
 #endif
+#ifdef ENABLE_DB_DEBUG
+#include <odb/tracer.hxx>
+#endif
 #include "gen/rcr.pb-odb.hxx"
 #include "gen/odb-views-odb.hxx"
 #include "SpreadSheetHelper.h"
@@ -53,7 +56,9 @@ const std::string ERR_SVC_PERMISSION_DENIED = _("Permission denied");
 // default list size
 #define DEF_LABEL_LIST_SIZE		100
 #define MAX_LABEL_LIST_SIZE		10000
+#ifndef LOG
 #define LOG(x) std::cerr
+#endif
 
 typedef uint64_t NOTIFICATION_TYPE;
 
@@ -120,7 +125,7 @@ std::string logString (
 
     if (msg) {
         std::string s;
-        google::protobuf::util::MessageToJsonString(*msg, &s, printJSONOptions);
+        auto status = google::protobuf::util::MessageToJsonString(*msg, &s, printJSONOptions);
         ss << _(" message: ") << s;
     }
     return ss.str();
@@ -193,7 +198,11 @@ RcrImpl::RcrImpl(ServiceConfig *config)
 	mConfig = config;
 	mDb = odbconnect(config);
     printJSONOptions.add_whitespace = true;
+#if(PROTOBUF_VERSION < PROTO_WITH_PRIMITIVE_FLAG_VERSION)
     printJSONOptions.always_print_primitive_fields = true;
+#else
+    printJSONOptions.always_print_fields_with_no_presence = true;
+#endif
     printJSONOptions.preserve_proto_field_names = true;
 
     int cnt = loginPlugins.load(config->pluginDirPath, &config->pluginOptions);
@@ -633,7 +642,7 @@ grpc::Status RcrImpl::cardQuery(
         const rcr::Symbol *measureSym = RCQueryProcessor::findSymbol(&dictionaries, request->measure_symbol());
         uint32_t componentFlags;
         if (measureSym)
-            componentFlags = FLAG_COMPONENT(measureSym->id() - 1);
+            componentFlags = FLAG_COMPONENT((measureSym->id() - 1));
         else
             componentFlags = FLAG_ALL_COMPONENTS;
 
@@ -722,6 +731,9 @@ int RcrImpl::loadDictionaries(
     rcr::DictionariesResponse *retVal,
     MEASURE_LOCALE locale
 ) {
+#ifdef ENABLE_DB_DEBUG
+    mDb->tracer(odb::stderr_tracer);
+#endif
     try {
         odb::result<rcr::Operation> qs(mDb->query<rcr::Operation>(odb::query<rcr::Operation>::id != 0));
         for (odb::result<rcr::Operation>::iterator i(qs.begin()); i != qs.end(); i++) {
@@ -737,9 +749,18 @@ int RcrImpl::loadDictionaries(
     try {
         odb::result<rcr::Symbol> qs(mDb->query<rcr::Symbol>(odb::query<rcr::Symbol>::id != 0));
         for (odb::result<rcr::Symbol>::iterator i(qs.begin()); i != qs.end(); i++) {
+#ifdef ENABLE_DB_DEBUG
+            std::cout << i->id() << " " << i->description() << std::endl;
+#endif
             rcr::Symbol *sym = retVal->add_symbol();
             sym->CopyFrom(*i);
         }
+#ifdef ENABLE_DB_DEBUG
+        std::cout << "Symbols:" << std::endl;
+        for (int i = 0; i < retVal->symbol_size(); i++) {
+            std::cout << retVal->symbol(i).id() << " " << retVal->symbol(i).description() << std::endl;
+        }
+#endif
     } catch (const odb::exception &e) {
         LOG(ERROR) << _("list symbols error: ") << e.what();
     } catch (...) {
@@ -1923,7 +1944,7 @@ grpc::Status RcrImpl::rmSymbolProperty(
         return grpc::Status(StatusCode::INVALID_ARGUMENT, ERR_SVC_INVALID_ARGS);
     if (!request->has_user() || !request->has_symbol_property())
         return grpc::Status(StatusCode::INVALID_ARGUMENT, ERR_SVC_INVALID_ARGS);
-    int r;
+    int r = 0;
     BEGIN_GRPC_METHOD("rmSymbolProperty", request, t)
     CHECK_PERMISSION(mDb, request->user(), 1)
     try {
@@ -1935,9 +1956,11 @@ grpc::Status RcrImpl::rmSymbolProperty(
         }
         response->set_code(0);
     } catch (const odb::exception &e) {
+        r = -1;
         response->set_code(ERR_CODE_SVC_INVALID_ARGS);
         LOG(ERROR) << _("remove symbol property error: ") << e.what();
     } catch (...) {
+        r= -2;
         response->set_code(ERR_CODE_SVC_INVALID_ARGS);
         LOG(ERROR) << _("remove symbol property unknown error");
     }

@@ -288,172 +288,172 @@ static bool fetchJson(
 	switch (env->requestType) {
         case RT_LOGIN: {
             rcr::LoginRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::LoginResponse response;
             config->svc->login(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_GETDICTIONARIES:
         {
             rcr::DictionariesRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::DictionariesResponse response;
             config->svc->getDictionaries(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_GETSETTINGS:
         {
             rcr::Settings request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::Settings response;
             config->svc->getSettings(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_SETSETTINGS:
         {
             rcr::SettingsRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::Settings response;
             config->svc->setSettings(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_CHPROPERTYTYPE:
         {
             rcr::ChPropertyTypeRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::OperationResponse response;
             config->svc->chPropertyType(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_GETCARD:
         {
             rcr::GetItemRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::CardNPropetiesPackages response;
             config->svc->getCard(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_CHCARD:
         {
             rcr::ChCardRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::OperationResponse response;
             config->svc->chCard(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_CHBOX:
         {
             rcr::ChBoxRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::OperationResponse response;
             config->svc->chBox(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_CARDQUERY:
         {
             rcr::CardQueryRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::CardQueryResponse response;
             config->svc->cardQuery(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_GETBOX:
         {
             rcr::BoxRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::BoxResponse response;
             config->svc->getBox(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_CHUSER:
         {
             rcr::UserRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::OperationResponse response;
             config->svc->chUser(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_CHGROUP:
         {
             rcr::GroupRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::OperationResponse response;
             config->svc->chGroup(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_CHGROUPUSER:
         {
             rcr::GroupUserRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::OperationResponse response;
             config->svc->chGroupUser(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_IMPORTEXCEL:
         {
             rcr::ImportExcelRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::OperationResponse response;
             config->svc->importExcel(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_EXPORTEXCEL:
         {
             rcr::ExportExcelRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::ExportExcelResponse response;
             config->svc->exportExcel(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_LSUSER:
         {
             rcr::UserRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::UserResponse response;
             config->svc->lsUser(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_LJJOURNAL:
         {
             rcr::JournalRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::JournalResponse response;
             config->svc->lsJournal(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
             break;
         }
         case RT_RMSYMBOLPROPERTY:
         {
             rcr::SymbolPropertyRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::OperationResponse response;
             config->svc->rmSymbolProperty(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         case RT_CLEAN:
         {
             rcr::CleanRequest request;
-            google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
+            auto status = google::protobuf::util::JsonStringToMessage(env->postData, &request, jsonParseOptions);
             rcr::OperationResponse response;
             config->svc->clean(nullptr, &request, &response);
-            google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
+            status = google::protobuf::util::MessageToJsonString(response, &retval, jsonPrintOptions);
         }
             break;
         default:
@@ -586,7 +586,11 @@ bool startWS(
 
     jsonParseOptions.ignore_unknown_fields = true;
     jsonPrintOptions.add_whitespace = true;
+#if(PROTOBUF_VERSION < PROTO_WITH_PRIMITIVE_FLAG_VERSION)
     jsonPrintOptions.always_print_primitive_fields = true;
+#else
+    jsonPrintOptions.always_print_fields_with_no_presence = true;
+#endif
     jsonPrintOptions.preserve_proto_field_names = true;
 
     struct MHD_Daemon *d = MHD_start_daemon(

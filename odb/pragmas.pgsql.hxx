@@ -66,12 +66,16 @@
 
 // Protobuf since version XX changed call set_ to _internal_set_
 #define ODB_STRING(c, m) \
-    _Pragma(STRINGIFY(db member(c::m) virtual(std::string) get(m) set(_internal_set_ ## m)))
+    _Pragma(STRINGIFY(db member(c::m) virtual(std::string) get(m) set(set_ ## m(?))))
+//  _Pragma(STRINGIFY(db member(c::m) virtual(std::string) get(m) set(_internal_set_ ## m)))
+//  _Pragma(STRINGIFY(db member(c::m) virtual(std::string) get(m) set(set_ ## m)))
 
 // big text or blob
 // Protobuf since version XX changed call set_ to _internal_set_
 #define ODB_TEXT(c, m) \
-    _Pragma(STRINGIFY(db member(c::m) virtual(std::string) get(m) set(_internal_set_ ## m) type("TEXT")))
+    _Pragma(STRINGIFY(db member(c::m) virtual(std::string) get(m) set(set_ ## m(?)) type("TEXT")))                   \
+//  _Pragma(STRINGIFY(db member(c::m) virtual(std::string) get(m) set(_internal_set_ ## m) type("TEXT")))
+//  _Pragma(STRINGIFY(db member(c::m) virtual(std::string) get(m) set(set_ ## m) type("TEXT")))
 
 #define ODB_OBJECT(C, M, c, m) \
     _Pragma(STRINGIFY(db member(C::M) virtual(*Symbol) access(mutable_ ## M))) \

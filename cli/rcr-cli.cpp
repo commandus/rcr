@@ -23,9 +23,8 @@
 #include "RcrCredentials.h"
 #include "BoxName.h"
 #include "StockOperation.h"
-#include "utilfile.h"
+#include "file-helper.h"
 #include "string-helper.h"
-#include "utilstring.h"
 #include "config-filename.h"
 
 const char* progname = "rcr-cli";
@@ -104,7 +103,7 @@ size_t findFiles(
     std::vector<std::string> &retVal,
     const std::string &path
 ) {
-    return util::filesInPath(path, ".xlsx", 0, &retVal);
+    return file::filesInPath(path, ".xlsx", 0, &retVal);
 }
 
 void viewSpreadSheets(
@@ -605,10 +604,24 @@ static int processExpression(
 int main(int argc, char** argv)
 {
     // I18N
-    setlocale(LC_ALL, "");
-    // bindtextdomain(progname, "/usr/share/locale");
-    // bind_textdomain_codeset(progname, "UTF-8");
+    setlocale(LC_CTYPE, ".UTF8");
+#ifdef _MSC_VER
+    std::string p = getProgramDir() + "\\locale\\";
+    if (file::isDirectory(p.c_str()))
+        bindtextdomain(progname, p.c_str());
+    else {
+        p = getProgramDir() + "\\..\\locale\\";
+        bindtextdomain(progname, p.c_str());    //  "C:\\git\\rcr\\locale"
+    }
+#else
+    bindtextdomain(progname, "/usr/share/locale");
+#endif
+    bind_textdomain_codeset(progname, "UTF-8");
     textdomain(progname);
+#ifdef _MSC_VER
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+#endif
 
 	ClientConfig config;
     config.load(argv[0]);
