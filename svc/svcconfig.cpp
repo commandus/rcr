@@ -25,3 +25,22 @@ static PGconn *dbconnect(
 }
 
 #endif
+
+ServiceConfig::ServiceConfig()
+    : daemonize(false), verbosity(0), address("0.0.0.0"), port(50051),
+#ifdef ENABLE_PG
+    dbconn(nullptr),
+    dbhost(nullptr),
+    dbport(nullptr),
+    dboptionsfile(nullptr),
+    dbname(nullptr),
+    dbuser(nullptr),
+    dbpassword(nullptr),
+    dbsocket(nullptr),
+    dbcharset(nullptr),
+    dbclientflags(0),
+#endif
+    sslOn(false), dontCheckCredentials(false), httpJsonOn(false),
+    httpJsonPort(8050)
+{
+}

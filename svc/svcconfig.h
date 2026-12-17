@@ -39,6 +39,8 @@ public:
 #endif
     /// SSL
     bool sslOn;
+    /// Flag: do not check credentials
+    bool dontCheckCredentials;
     /// HTTP JSON embedded service
     bool httpJsonOn;
     uint16_t httpJsonPort;
@@ -46,6 +48,8 @@ public:
     std::string pluginDirPath;
     std::string pluginOptions;
     std::string pidfile;
+
+    ServiceConfig();
 };
 
 #ifdef ENABLE_PG

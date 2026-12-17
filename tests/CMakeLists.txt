@@ -5,6 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 add_executable(check-db
 	check-db.cpp
 	../svc/svcImpl.cpp
+	../svc/svcconfig.cpp
 	../svc/login-plugin.cpp
 	../sqlite-helper.cpp
 	../svc/passphrase.cpp

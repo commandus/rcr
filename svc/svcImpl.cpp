@@ -977,6 +977,8 @@ int RcrImpl::checkUserRights(
     odb::database *db,
     const rcr::User &user
 ) {
+    if (mConfig && mConfig->dontCheckCredentials)
+        return 1;
     try {
         odb::result<rcr::User> qs(mDb->query<rcr::User>(
             odb::query<rcr::User>::name == user.name()
