@@ -207,7 +207,6 @@ RcrImpl::RcrImpl(ServiceConfig *config)
 
     int cnt = loginPlugins.load(config->pluginDirPath, &config->pluginOptions);
     LOG(INFO) << _("login plugins loaded: ") << cnt << _(" from directory ") << config->pluginDirPath << std::endl;
-
 }
 
 RcrImpl::~RcrImpl()
@@ -651,7 +650,7 @@ grpc::Status RcrImpl::cardQuery(
         int r = q.parse(ML_RU, request->query(), position, firstComponentInFlags(componentFlags));
         if (!r) {
 #if CMAKE_BUILD_TYPE == Debug
-            // LOG(INFO) << "card query: " << q.toString() << std::endl;
+            // LOG(INFO) << "Card query: '" << q.toString() << "'\n";
 #endif
             RCQueryProcessor p(q);
             rcr::CardQueryResponse qr;

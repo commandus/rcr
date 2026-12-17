@@ -170,10 +170,9 @@ static std::string mkCardQueryClause(
                 ss << "uname = '" << cn << "'" << nominalClause;
         }
     }
-#if CMAKE_BUILD_TYPE == Debug
-    std::cerr << "Card query: " << ss.str() << std::endl;
+#if ENABLE_DB_DEBUG
+    LOG(INFO) << "Card query: " << ss.str() << "\n";
 #endif
-
     return ss.str();
 }
 

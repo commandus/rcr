@@ -17,6 +17,8 @@
 
 #include <grpc++/server.h>
 #include <grpcpp/create_channel.h>
+#include "absl/log/globals.h"
+#include "absl/log/initialize.h"
 
 #include "svcconfig.h"
 #include "daemonize.h"
@@ -268,7 +270,7 @@ int parseCmd(
     struct arg_str *a_pluginDirPath = arg_str0("u", "plugin", _("<directory>"), _("plugins directory, default ./plugins"));
     struct arg_str *a_pluginOptions = arg_str0("U", "plugin-options", _("<string>"), _("plugins options, default none"));
     struct arg_str *a_pidfile = arg_str0("p", "pidfile", _("<file>"), _("Check whether a process has created the file pidfile"));
-    struct arg_lit *a_verbosity = arg_litn("v", "verbosity", 0, 1, _("-v- verbose"));
+    struct arg_lit *a_verbosity = arg_litn("v", "verbosity", 0, 3, _("-v: error, -vv: warning, -vvv: info"));
 	struct arg_lit *a_help = arg_lit0("h", "help", _("Show this help"));
 	struct arg_end *a_end = arg_end(20);
 
@@ -417,6 +419,13 @@ void setSignalHandler(
 #endif
 }
 
+static absl::LogSeverityAtLeast svcVerbosity[] {
+    absl::LogSeverityAtLeast::kFatal,
+    absl::LogSeverityAtLeast::kError,
+    absl::LogSeverityAtLeast::kWarning,
+    absl::LogSeverityAtLeast::kInfo
+};
+
 int main(int argc, char* argv[])
 {
     // I18N
@@ -445,7 +454,10 @@ int main(int argc, char* argv[])
 	reslt = 0;
 	if (parseCmd(argc, argv, &config))
 		exit(CODE_WRONG_OPTIONS);
-	if (config.daemonize) {
+    absl::InitializeLog();
+    absl::SetMinLogLevel(svcVerbosity[config.verbosity]);
+
+    if (config.daemonize) {
         char wd[PATH_MAX];
         std::string currentPath = getcwd(wd, PATH_MAX);
 		if (config.verbosity)

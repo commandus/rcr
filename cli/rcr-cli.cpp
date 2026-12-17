@@ -11,6 +11,8 @@
 
 #include "argtable3/argtable3.h"
 #include <grpc++/grpc++.h>
+#include "absl/log/globals.h"
+#include "absl/log/initialize.h"
 
 // i18n
 #include <libintl.h>
@@ -621,6 +623,8 @@ int main(int argc, char** argv)
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
 #endif
+    absl::InitializeLog();
+    absl::SetMinLogLevel(absl::LogSeverityAtLeast::kFatal);
 
 	ClientConfig config;
     config.load(argv[0]);
