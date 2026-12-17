@@ -17,8 +17,9 @@ set(CMAKE_TOOLCHAIN_FILE "C:/git/vcpkg/scripts/buildsystems/vcpkg.cmake")
 #
 
 cmake_minimum_required(VERSION 3.9)
+set(VERSION_INFO 1.5)
 set(PROJECT_NAME "rcr")
-project(${PROJECT_NAME} VERSION 1.4)
+project(${PROJECT_NAME} VERSION ${VERSION_INFO})
 
 set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake ${CMAKE_MODULE_PATH})
 
@@ -158,7 +159,7 @@ if(ENABLE_HTTP)
 	find_library(LIBMICROHTTPD NAMES microhttpd libmicrohttpd-dll.lib HINTS /usr/lib/x86_64-linux-gnu/)
 	set(SVC_EXTRA_SRC rcr-ws.cpp)
 	set(SVC_EXTRA_LIB ${LIBMICROHTTPD})
-	set(SVC_EXTRA_DEFS ENABLE_HTTP)
+	set(SVC_EXTRA_DEFS ${SVC_EXTRA_DEFS} ENABLE_HTTP)
 endif()
 
 set(ARGTABLE "third-party/argtable3/argtable3.c")
@@ -352,6 +353,7 @@ include(CPack)
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Windows")
 	add_subdirectory(gtests)
 endif()
+add_subdirectory(tests)
 
 message("ODB lib: ${ODB_LIBODB_LIBRARIES} includes: ${ODB_LIBODB_INCLUDE_DIRS}")
 message("Protobuf lib: ${Protobuf_LIBRARY} includes: ${Protobuf_INCLUDE_DIRS}")

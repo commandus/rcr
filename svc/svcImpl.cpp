@@ -1999,7 +1999,7 @@ grpc::Status RcrImpl::lsEndPoint(
         return grpc::Status(StatusCode::INVALID_ARGUMENT, ERR_SVC_INVALID_ARGS);
     if (response == nullptr)
         return grpc::Status(StatusCode::INVALID_ARGUMENT, ERR_SVC_INVALID_ARGS);
-    int r;
+    int r = 0;
     BEGIN_GRPC_METHOD("clean", request, t)
     std::string symbol;
     if (request->has_operation()) {
