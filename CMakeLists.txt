@@ -8,6 +8,7 @@
 # -DENABLE_PLUGINS=off	enable plugin example
 # -DTOUPPER_ICU=on   	libicu instead of utf8proc
 # -DENABLE_DB_DEBUG=off print database debug info
+# -DENABLE_TESTS=off 	add tests
 #
 
 set(CMAKE_TOOLCHAIN_FILE "C:/git/vcpkg/scripts/buildsystems/vcpkg.cmake")
@@ -277,6 +278,16 @@ target_compile_definitions(rcr-cli PRIVATE ${DEFS})
 target_include_directories(rcr-cli PRIVATE ${BACKEND_DB_INC} ${Protobuf_INCLUDE_DIRS} ${ODB_LIBODB_INCLUDE_DIRS} rcr)
 
 #
+# C wrapper for Delphi shared library (DLL)
+#
+add_library(rcr-c SHARED dll/rcr-c.c dll/rcr-loadable.cpp)
+target_link_libraries(rcr-c PRIVATE ${OS_SPECIFIC_LIBS} rcr gRPC::grpc++ protobuf::libprotobuf ${TOUPPER_LIBS} ${XLSX_LIBS}
+		${SSL_LIBS} ${LIBINTL})
+target_compile_definitions(rcr-c PRIVATE ${DEFS})
+target_include_directories(rcr-c PRIVATE ${BACKEND_DB_INC} ${Protobuf_INCLUDE_DIRS} ${ODB_LIBODB_INCLUDE_DIRS} rcr)
+set_target_properties(rcr-c PROPERTIES SOVERSION ${VERSION_INFO})
+
+#
 # Plugins
 #
 if(ENABLE_PLUGINS)
@@ -353,7 +364,10 @@ include(CPack)
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Windows")
 	add_subdirectory(gtests)
 endif()
-add_subdirectory(tests)
+
+if(ENABLE_TESTS)
+	add_subdirectory(tests)
+endif ()
 
 message("ODB lib: ${ODB_LIBODB_LIBRARIES} includes: ${ODB_LIBODB_INCLUDE_DIRS}")
 message("Protobuf lib: ${Protobuf_LIBRARY} includes: ${Protobuf_INCLUDE_DIRS}")

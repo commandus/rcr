@@ -76,7 +76,7 @@ public:
         MEASURE_LOCALE locale,
         COMPONENT measure
     );
-    static std::string unit(
+    static std::string unitOfMeasurement(
         MEASURE_LOCALE locale,
         COMPONENT measure
     );

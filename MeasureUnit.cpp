@@ -294,7 +294,7 @@ std::string MeasureUnit::description(MEASURE_LOCALE locale, COMPONENT measure) {
     return symDescriptions[locale][measure];
 }
 
-std::string MeasureUnit::unit(MEASURE_LOCALE locale, COMPONENT measure)
+std::string MeasureUnit::unitOfMeasurement(MEASURE_LOCALE locale, COMPONENT measure)
 {
     return unitNames[locale][measure];
 }
@@ -330,7 +330,7 @@ std::string val1000(MEASURE_LOCALE locale, uint64_t value, int initialPow10) {
 
 std::string MeasureUnit::value(MEASURE_LOCALE locale, COMPONENT measure, uint64_t val)
 {
-    return val1000(locale, val, measurePow10[measure]) + unit(locale, measure);
+    return val1000(locale, val, measurePow10[measure]) + unitOfMeasurement(locale, measure);
 }
 
 static uint64_t pow10table[13] = { 1, 10, 100, 1000, 10000, 100000, 1000000, 10000000,
@@ -414,7 +414,7 @@ bool MeasureUnit::parseNominal(
             }
         }
 
-        // try find out measure unit and prefixes
+        // try find out measure unitOfMeasurement and prefixes
 
         // try to find out prefix
         start = finish;
@@ -448,7 +448,7 @@ bool MeasureUnit::parseNominal(
             pow10Index = - idx;
         }
 
-        // try to find out unit
+        // try to find out unitOfMeasurement
         start = finish;
         idx = -1;
         for (auto ui = 0; ui < MEASURE_COUNT; ui++) {
@@ -456,7 +456,7 @@ bool MeasureUnit::parseNominal(
             if (s.empty())
                 continue;
             if (valueUpperCase.find(s, start) == start) {
-                // found unit name
+                // found unitOfMeasurement name
                 finish = start + unitNames[locale][ui].length();
                 // 100пФ -12                -4 * 3
                 // 10кОм 1                  1 * 3

@@ -22,7 +22,7 @@ message Symbol
     uint64 id = 1;
     string sym = 2;
     string description = 3;
-    string unit = 4;
+    string unit_of_measurement = 4;
     int32 pow10 = 5;                            ///< power of 10
 }
 

@@ -101,7 +101,7 @@ namespace rcr {
 	ODB_TABLE(Symbol)
 		ODB_STRING(Symbol, sym)
 		ODB_STRING(Symbol, description)
-		ODB_STRING(Symbol, unit)
+		ODB_STRING(Symbol, unit_of_measurement)
 		ODB_NUMBER(Symbol, pow10, int)
 
 	ODB_TABLE(PropertyType)
