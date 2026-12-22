@@ -1,14 +1,10 @@
-#include <cstdlib>
 #include <cstring>
 #include <cstdio>
-
 #include <sstream>
 #include <algorithm>
-#include <functional>
+#include <sys/stat.h>
 
 #include "platform.h"
-
-#include <sys/stat.h>
 #include <microhttpd.h>
 
 // Caution: version may be different, if microhttpd dependecy not compiled, revise version humber

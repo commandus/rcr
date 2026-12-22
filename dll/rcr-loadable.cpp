@@ -19,7 +19,7 @@ static const char *FUNC_NAMES[] = {
     "chBox",
     "cardQuery",
     //
-    "cardPush",
+    "cardPush", // reserved
     "getBox",
     "lsUser",
     "chUser",
@@ -53,27 +53,26 @@ int RcrLoadable::load(
 
     handleSvc = dlopen(fn.c_str(), RTLD_LAZY);
     if (handleSvc) {
-        login = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[0]);
-        getDictionaries = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[1]);
-        getSettings = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[2]);
-        setSettings = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[3]);
-        chPropertyType = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[4]);
-        getCard = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[5]);
-        chCard = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[6]);
-        chBox = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[7]);
-        cardQuery = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[8]);
-        //
-        cardPush = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[9]);
-        getBox = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[10]);
-        lsUser = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[11]);
-        chUser = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[12]);
-        chGroup = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[13]);
-        chGroupUser = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[14]);
-        importExcel = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[15]);
-        exportExcel = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[16]);
-        lsJournal = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[17]);
-        rmSymbolProperty = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[18]);
-        clean = (FIntPСharPchar) dlsym(handleSvc, FUNC_NAMES[19]);
+        login = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[0]);
+        getDictionaries = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[1]);
+        getSettings = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[2]);
+        setSettings = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[3]);
+        chPropertyType = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[4]);
+        getCard = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[5]);
+        chCard = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[6]);
+        chBox = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[7]);
+        cardQuery = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[8]);
+        // cardPush = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[9]);
+        getBox = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[10]);
+        lsUser = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[11]);
+        chUser = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[12]);
+        chGroup = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[13]);
+        chGroupUser = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[14]);
+        importExcel = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[15]);
+        exportExcel = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[16]);
+        lsJournal = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[17]);
+        rmSymbolProperty = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[18]);
+        clean = (IntFuncPCharPChar) dlsym(handleSvc, FUNC_NAMES[19]);
         return 0;
     }
     return -2;
@@ -90,8 +89,7 @@ void RcrLoadable::unload()
     chCard = nullptr;
     chBox = nullptr;
     cardQuery = nullptr;
-    //
-    cardPush = nullptr;
+    // cardPush = nullptr;
     getBox = nullptr;
     lsUser = nullptr;
     chUser = nullptr;
@@ -132,9 +130,10 @@ RcrLoadable::~RcrLoadable()
 
 RCRIntf::RCRIntf()
     : login(nullptr), getDictionaries(nullptr), getSettings(nullptr), setSettings(nullptr), chPropertyType(nullptr),
-    getCard(nullptr), chCard(nullptr), chBox(nullptr), cardQuery(nullptr), cardPush(nullptr), getBox(nullptr),
-    lsUser(nullptr), chUser(nullptr), chGroup(nullptr), chGroupUser(nullptr), importExcel(nullptr), exportExcel(nullptr),
-    lsJournal(nullptr), rmSymbolProperty(nullptr), clean(nullptr)
+    getCard(nullptr), chCard(nullptr), chBox(nullptr), cardQuery(nullptr),
+//  cardPush(nullptr),
+    getBox(nullptr), lsUser(nullptr), chUser(nullptr), chGroup(nullptr), chGroupUser(nullptr), importExcel(nullptr),
+    exportExcel(nullptr), lsJournal(nullptr), rmSymbolProperty(nullptr), clean(nullptr)
 {
 
 }

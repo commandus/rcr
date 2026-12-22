@@ -41,7 +41,7 @@ public:
 };
 
 /**
- * gRPC OneWayTicket implementation with ODB (postgresql) backend
+ * gRPC RCR implementation with ODB (postgresql) backend
  */
 class RcrImpl : public rcr::Rcr::Service {
 private:

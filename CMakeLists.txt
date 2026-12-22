@@ -280,9 +280,23 @@ target_include_directories(rcr-cli PRIVATE ${BACKEND_DB_INC} ${Protobuf_INCLUDE_
 #
 # C wrapper for Delphi shared library (DLL)
 #
-add_library(rcr-c SHARED dll/rcr-c.c dll/rcr-loadable.cpp)
-target_link_libraries(rcr-c PRIVATE ${OS_SPECIFIC_LIBS} rcr gRPC::grpc++ protobuf::libprotobuf ${TOUPPER_LIBS} ${XLSX_LIBS}
-		${SSL_LIBS} ${LIBINTL})
+add_library(rcr-c SHARED dll/rcr-c.cpp dll/rcr-loadable.cpp
+	svc/svcconfig.cpp
+	svc/svcImpl.cpp
+	svc/passphrase.cpp
+	sqlite-helper.cpp
+	DatabaseList.cpp
+	svc/login-plugin.cpp
+	${GEN_SRC} ${ARGTABLE} gen/odb-views-odb.cxx
+)
+target_link_libraries(rcr-c PRIVATE rcr
+	${BACKEND_DB_LIB}
+	${ODB_LIBODB_LIBRARIES} ${ODB_SQLITE_LIBRARIES}
+	${OS_SPECIFIC_LIBS}
+	gRPC::grpc++ protobuf::libprotobuf
+	${TOUPPER_LIBS} ${XLSX_LIBS}
+	${SSL_LIBS} ${LIBINTL}
+)
 target_compile_definitions(rcr-c PRIVATE ${DEFS})
 target_include_directories(rcr-c PRIVATE ${BACKEND_DB_INC} ${Protobuf_INCLUDE_DIRS} ${ODB_LIBODB_INCLUDE_DIRS} rcr)
 set_target_properties(rcr-c PROPERTIES SOVERSION ${VERSION_INFO})
