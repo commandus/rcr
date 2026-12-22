@@ -7,6 +7,9 @@
 extern "C" {
 #endif
 
+EXPORT_SHARED_FUNC bool sqliteDbExists(char* dbName);
+EXPORT_SHARED_FUNC bool createDb(char* dbName, int locale); ///< 0- international, 1- Russian
+
 EXPORT_SHARED_FUNC int initSqlite3(char *dbName, bool dontCheckCredentials, bool forceJson, int verbosity);
 EXPORT_SHARED_FUNC void done();
 EXPORT_SHARED_FUNC void freeBuffer(char* strOut);

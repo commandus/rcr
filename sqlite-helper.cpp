@@ -46,8 +46,8 @@ static int sqlite3Callback(
 }
 
 static int execSqliteStmt(
-        sqlite3 *dbSqlite3,
-        const char *statement
+    sqlite3 *dbSqlite3,
+    const char *statement
 )
 {
     char *zErrMsg = nullptr;
@@ -81,8 +81,8 @@ int sqliteClean(
 }
 
 static bool sqliteFillOutDatabase(
-        MEASURE_LOCALE locale,
-        odb::sqlite::database &db
+    MEASURE_LOCALE locale,
+    odb::sqlite::database &db
 )
 {
     bool r;
@@ -208,21 +208,33 @@ static bool sqliteFillOutDatabase(
     return r;
 }
 
-bool sqliteCreateSchemaIfExists(
-    const std::string &dbFileName,
-    MEASURE_LOCALE locale
+bool dbExists(
+    const std::string &dbFileName
 )
 {
     auto db = new odb::sqlite::database(dbFileName, SQLITE_OPEN_CREATE | SQLITE_OPEN_READWRITE);
     odb::transaction t(db->begin());
     bool exists;
-    bool created;
     try {
         db->query<rcr::Card>(odb::query<rcr::Card>::id == 0);
         exists = true;
     } catch (...) {
         exists = false;
     }
+    if (db)
+        delete db;
+    return exists;
+}
+
+bool sqliteCreateSchemaIfExists(
+    const std::string &dbFileName,
+    MEASURE_LOCALE locale
+)
+{
+    bool exists = dbExists(dbFileName);
+
+    auto db = new odb::sqlite::database(dbFileName, SQLITE_OPEN_CREATE | SQLITE_OPEN_READWRITE);
+    odb::transaction t(db->begin());
     if (!exists) {
         try {
             odb::schema_catalog::create_schema(*db);
@@ -232,9 +244,7 @@ bool sqliteCreateSchemaIfExists(
             std::cerr << _("Unknown error create schema") << std::endl;
         }
     }
-
-    created = sqliteFillOutDatabase(locale, *db);
-
+    bool created = sqliteFillOutDatabase(locale, *db);
     t.commit();
     delete db;
     return created;

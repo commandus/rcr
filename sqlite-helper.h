@@ -11,6 +11,10 @@ int sqliteClean(
     const std::string &db
 );
 
+bool dbExists(
+    const std::string &dbFileName
+);
+
 bool sqliteCreateSchemaIfExists(
     const std::string &db,
     MEASURE_LOCALE locale

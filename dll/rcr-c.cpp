@@ -1,10 +1,32 @@
 #include "rcr-c.h"
 #include "svc/svcImpl.h"
+#include "sqlite-helper.h"
 
 static RcrImpl *svc = nullptr;
 static bool jsonNoProto = false;
 static google::protobuf::util::JsonParseOptions jsonParseOptions;
 static google::protobuf::util::JsonPrintOptions jsonPrintOptions;
+
+EXPORT_SHARED_FUNC bool sqliteDbExists(
+    char* dbName
+)
+{
+    return dbExists(dbName);
+}
+
+/**
+ *
+ * @param dbName Sqlite3 database file name
+ * @param locale 0- international, 1- Russian
+ * @return true if success
+ */
+EXPORT_SHARED_FUNC bool createDb(
+    char* dbName,
+    int locale
+)
+{
+    return sqliteCreateSchemaIfExists(dbName, (MEASURE_LOCALE) locale);
+}
 
 EXPORT_SHARED_FUNC int initSqlite3(
     char *dbName,
