@@ -7,7 +7,7 @@ static bool jsonNoProto = false;
 static google::protobuf::util::JsonParseOptions jsonParseOptions;
 static google::protobuf::util::JsonPrintOptions jsonPrintOptions;
 
-EXPORT_SHARED_FUNC bool sqliteDbExists(
+EXPORT_SHARED_C_FUNC bool DLL_CALL_CONV sqliteDbExists(
     char* dbName
 )
 {
@@ -20,7 +20,7 @@ EXPORT_SHARED_FUNC bool sqliteDbExists(
  * @param locale 0- international, 1- Russian
  * @return true if success
  */
-EXPORT_SHARED_FUNC bool createDb(
+EXPORT_SHARED_C_FUNC bool DLL_CALL_CONV createDb(
     char* dbName,
     int locale
 )
@@ -28,7 +28,7 @@ EXPORT_SHARED_FUNC bool createDb(
     return sqliteCreateSchemaIfExists(dbName, (MEASURE_LOCALE) locale);
 }
 
-EXPORT_SHARED_FUNC int initSqlite3(
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV initSqlite3(
     char *dbName,
     bool dontCheckCredentials,
     bool forceJson,
@@ -53,7 +53,7 @@ EXPORT_SHARED_FUNC int initSqlite3(
     return svc ? 0 : -1;
 }
 
-EXPORT_SHARED_FUNC void done()
+EXPORT_SHARED_C_FUNC void DLL_CALL_CONV done()
 {
     if (svc) {
         delete svc;
@@ -61,11 +61,11 @@ EXPORT_SHARED_FUNC void done()
     }
 }
 
-EXPORT_SHARED_FUNC void freeBuffer(char* str) {
+EXPORT_SHARED_C_FUNC void DLL_CALL_CONV freeBuffer(char* str) {
     delete[] str;
 }
 
-EXPORT_SHARED_FUNC int login(
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV login(
     char *strIn,
     int sizeIn,
     char **strOut,
@@ -97,7 +97,7 @@ EXPORT_SHARED_FUNC int login(
     return 0;
 }
 
-EXPORT_SHARED_FUNC int getDictionaries(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV getDictionaries(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::DictionariesRequest request;
@@ -124,7 +124,7 @@ EXPORT_SHARED_FUNC int getDictionaries(char *strIn, int sizeIn, char **strOut, i
     return 0;
 }
 
-EXPORT_SHARED_FUNC int getSettings(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV getSettings(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::Settings request;
@@ -151,7 +151,7 @@ EXPORT_SHARED_FUNC int getSettings(char *strIn, int sizeIn, char **strOut, int *
     return 0;
 }
 
-EXPORT_SHARED_FUNC int setSettings(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV setSettings(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::SettingsRequest request;
@@ -178,7 +178,7 @@ EXPORT_SHARED_FUNC int setSettings(char *strIn, int sizeIn, char **strOut, int *
     return 0;
 }
 
-EXPORT_SHARED_FUNC int chPropertyType(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV chPropertyType(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::ChPropertyTypeRequest request;
@@ -205,7 +205,7 @@ EXPORT_SHARED_FUNC int chPropertyType(char *strIn, int sizeIn, char **strOut, in
     return 0;
 }
 
-EXPORT_SHARED_FUNC int getCard(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV getCard(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::GetItemRequest request;
@@ -232,7 +232,7 @@ EXPORT_SHARED_FUNC int getCard(char *strIn, int sizeIn, char **strOut, int *size
     return 0;
 }
 
-EXPORT_SHARED_FUNC int chCard(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV chCard(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::ChCardRequest request;
@@ -259,7 +259,7 @@ EXPORT_SHARED_FUNC int chCard(char *strIn, int sizeIn, char **strOut, int *sizeO
     return 0;
 }
 
-EXPORT_SHARED_FUNC int chBox(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV chBox(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::ChBoxRequest request;
@@ -286,7 +286,7 @@ EXPORT_SHARED_FUNC int chBox(char *strIn, int sizeIn, char **strOut, int *sizeOu
     return 0;
 }
 
-EXPORT_SHARED_FUNC int cardQuery(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV cardQuery(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::CardQueryRequest request;
@@ -314,7 +314,7 @@ EXPORT_SHARED_FUNC int cardQuery(char *strIn, int sizeIn, char **strOut, int *si
 }
 
 /*
-EXPORT_SHARED_FUNC int cardPush(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV cardPush(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::CardQueryRequest request;
@@ -342,7 +342,7 @@ EXPORT_SHARED_FUNC int cardPush(char *strIn, int sizeIn, char **strOut, int *siz
 }
 */
 
-EXPORT_SHARED_FUNC int getBox(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV getBox(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::BoxRequest request;
@@ -369,7 +369,7 @@ EXPORT_SHARED_FUNC int getBox(char *strIn, int sizeIn, char **strOut, int *sizeO
     return 0;
 }
 
-EXPORT_SHARED_FUNC int lsUser(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV lsUser(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::UserRequest request;
@@ -396,7 +396,7 @@ EXPORT_SHARED_FUNC int lsUser(char *strIn, int sizeIn, char **strOut, int *sizeO
     return 0;
 }
 
-EXPORT_SHARED_FUNC int chUser(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV chUser(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::UserRequest request;
@@ -423,7 +423,7 @@ EXPORT_SHARED_FUNC int chUser(char *strIn, int sizeIn, char **strOut, int *sizeO
     return 0;
 }
 
-EXPORT_SHARED_FUNC int chGroup(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV chGroup(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::GroupRequest request;
@@ -450,7 +450,7 @@ EXPORT_SHARED_FUNC int chGroup(char *strIn, int sizeIn, char **strOut, int *size
     return 0;
 }
 
-EXPORT_SHARED_FUNC int chGroupUser(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV chGroupUser(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::GroupUserRequest request;
@@ -477,7 +477,7 @@ EXPORT_SHARED_FUNC int chGroupUser(char *strIn, int sizeIn, char **strOut, int *
     return 0;
 }
 
-EXPORT_SHARED_FUNC int importExcel(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV importExcel(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::ImportExcelRequest request;
@@ -504,7 +504,7 @@ EXPORT_SHARED_FUNC int importExcel(char *strIn, int sizeIn, char **strOut, int *
     return 0;
 }
 
-EXPORT_SHARED_FUNC int exportExcel(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV exportExcel(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::ExportExcelRequest request;
@@ -531,7 +531,7 @@ EXPORT_SHARED_FUNC int exportExcel(char *strIn, int sizeIn, char **strOut, int *
     return 0;
 }
 
-EXPORT_SHARED_FUNC int lsJournal(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV lsJournal(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::JournalRequest request;
@@ -558,7 +558,7 @@ EXPORT_SHARED_FUNC int lsJournal(char *strIn, int sizeIn, char **strOut, int *si
     return 0;
 }
 
-EXPORT_SHARED_FUNC int rmSymbolProperty(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV rmSymbolProperty(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::SymbolPropertyRequest request;
@@ -585,7 +585,7 @@ EXPORT_SHARED_FUNC int rmSymbolProperty(char *strIn, int sizeIn, char **strOut, 
     return 0;
 }
 
-EXPORT_SHARED_FUNC int clean(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV clean(char *strIn, int sizeIn, char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::CleanRequest request;

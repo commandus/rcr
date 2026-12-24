@@ -217,8 +217,10 @@ bool dbExists(
     bool exists;
     try {
         db->query<rcr::Card>(odb::query<rcr::Card>::id == 0);
+        t.commit();
         exists = true;
     } catch (...) {
+        t.rollback();
         exists = false;
     }
     if (db)
@@ -232,7 +234,6 @@ bool sqliteCreateSchemaIfExists(
 )
 {
     bool exists = dbExists(dbFileName);
-
     auto db = new odb::sqlite::database(dbFileName, SQLITE_OPEN_CREATE | SQLITE_OPEN_READWRITE);
     odb::transaction t(db->begin());
     if (!exists) {

@@ -7,33 +7,33 @@
 extern "C" {
 #endif
 
-EXPORT_SHARED_FUNC bool sqliteDbExists(char* dbName);
-EXPORT_SHARED_FUNC bool createDb(char* dbName, int locale); ///< 0- international, 1- Russian
+EXPORT_SHARED_FUNC bool DLL_CALL_CONV sqliteDbExists(char* dbName);
+EXPORT_SHARED_FUNC bool DLL_CALL_CONV createDb(char* dbName, int locale); ///< 0- international, 1- Russian
 
-EXPORT_SHARED_FUNC int initSqlite3(char *dbName, bool dontCheckCredentials, bool forceJson, int verbosity);
-EXPORT_SHARED_FUNC void done();
-EXPORT_SHARED_FUNC void freeBuffer(char* strOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV initSqlite3(char *dbName, bool dontCheckCredentials, bool forceJson, int verbosity);
+EXPORT_SHARED_FUNC void DLL_CALL_CONV done();
+EXPORT_SHARED_FUNC void DLL_CALL_CONV freeBuffer(char* strOut);
 
-EXPORT_SHARED_FUNC int login(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int getDictionaries(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int getSettings(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int setSettings(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int chPropertyType(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int getCard(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int chCard(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int chBox(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int cardQuery(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-// EXPORT_SHARED_FUNC int cardPush(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int getBox(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int lsUser(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int chUser(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int chGroup(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int chGroupUser(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int importExcel(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int exportExcel(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int lsJournal(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int rmSymbolProperty(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int clean(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV login(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV getDictionaries(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV getSettings(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV setSettings(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV chPropertyType(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV getCard(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV chCard(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV chBox(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV cardQuery(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+// EXPORT_SHARED_FUNC int DLL_CALL_CONV cardPush(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV getBox(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV lsUser(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV chUser(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV chGroup(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV chGroupUser(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV importExcel(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV exportExcel(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV lsJournal(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV rmSymbolProperty(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV clean(char *strIn, int sizeIn, char **strOut, int *sizeOut);
 
 #ifdef __cplusplus
 }
