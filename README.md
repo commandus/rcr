@@ -888,10 +888,8 @@ sudo apt install libxml2-utils
 
 CMake должен быть установлен с включением пути выполнимых файлов CMake в переменную окружения PATH (по умолчанию нет).
 
-Для Windows скачайте https://www.codesynthesis.com/download/odb/2.4/odb-2.4.0-i686-windows.zip
-
-Поновее
-https://www.codesynthesis.com/download/odb/2.6.0/windows/windows10/x86_64/odb-2.6.0-x86_64-windows10.zip
+Для Windows скачайте [odb-2.4.0-i686-windows.zip](https://www.codesynthesis.com/download/odb/2.4/odb-2.4.0-i686-windows.zip)
+или поновее [odb-2.6.0-x86_64-windows10.zip](https://www.codesynthesis.com/download/odb/2.6.0/windows/windows10/x86_64/odb-2.6.0-x86_64-windows10.zip)
 
 Распакуйте odb-2.4.0-i686-windows.zip в корень, нужны папки
 
@@ -922,6 +920,11 @@ $ODB_OPT_DIR = "C:\\include"
 ```
 Плагин указывается по полному пути, в переменной PATH плагин grpc компилятора protoc
 не ищет. В linux скрипте используется `which` для подстановки полного пути.
+
+Установите библиотеку odb и"драйвер" РСУБД для SQLite3 из vcpkg или скачайте драйвер для Release и Debug:
+
+- [libodb-sqlite-2.6.0-x86_64-windows10-msvc18.zip](https://www.codesynthesis.com/download/odb/2.6.0/windows/windows10/x86_64/libodb-sqlite-2.6.0-x86_64-windows10-msvc18.zip)
+- [libodb-sqlite-2.6.0-x86_64-windows10-msvc18-debug.zip](https://www.codesynthesis.com/download/odb/2.6.0/windows/windows10/x86_64/libodb-sqlite-2.6.0-x86_64-windows10-msvc18-debug.zip)
 
 ### Установка vcpkg в Windows:
 

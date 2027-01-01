@@ -661,6 +661,8 @@ grpc::Status RcrImpl::cardQuery(
                componentFlags,
                cnt, sum
             );
+            if (request->has_list())
+                response->mutable_rslt()->set_id(request->list().offset());
             response->mutable_rslt()->set_count(cnt);
             response->mutable_rslt()->set_sum(sum);
         } else {
@@ -810,12 +812,18 @@ grpc::Status RcrImpl::getBox(
     size_t sz = 0;
 
     try {
-        odb::result<rcr::BoxCount> qc(mDb->query<rcr::BoxCount>(true));
+        std::stringstream ssClause;
+        ssClause << "box_id >= " << startBox << " and box_id <= " << finishBox;
+        std::string sClause = ssClause.str();
+
+        odb::result<rcr::BoxCount> qc(mDb->query<rcr::BoxCount>(sClause));
         odb::result<rcr::BoxCount>::iterator itc(qc.begin());
         size_t cnt = 0;
         size_t totalCount = 0;
         if (itc != qc.end())
             totalCount = itc->count;
+        if (request->has_list())
+            response->mutable_rslt()->set_id(request->list().offset());
         response->mutable_rslt()->set_count(totalCount);
 
         odb::result<rcr::Box> qs(mDb->query<rcr::Box>(
@@ -1558,6 +1566,8 @@ grpc::Status RcrImpl::lsJournal(
             cnt = itc->count;
 
         // set count
+        if (request->has_list())
+            response->mutable_rslt()->set_id(request->list().offset());
         response->mutable_rslt()->set_count(cnt);
 
         // query
