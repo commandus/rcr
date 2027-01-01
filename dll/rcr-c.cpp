@@ -37,11 +37,6 @@ EXPORT_SHARED_C_FUNC int DLL_CALL_CONV initSqlite3(
 {
     jsonParseOptions.ignore_unknown_fields = true;
     jsonPrintOptions.add_whitespace = true;
-#if(PROTOBUF_VERSION < PROTO_WITH_PRIMITIVE_FLAG_VERSION)
-    jsonPrintOptions.always_print_primitive_fields = true;
-#else
-    jsonPrintOptions.always_print_fields_with_no_presence = true;
-#endif
     jsonPrintOptions.preserve_proto_field_names = true;
 
     ServiceConfig config;

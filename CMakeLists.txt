@@ -11,8 +11,9 @@
 # -DENABLE_TESTS=off 	add tests
 #
 
-set(CMAKE_TOOLCHAIN_FILE "C:/git/vcpkg/scripts/buildsystems/vcpkg.cmake")
-
+if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
+	set(CMAKE_TOOLCHAIN_FILE "C:/git/vcpkg/scripts/buildsystems/vcpkg.cmake")
+endif()
 #
 # -------------------- Do not edit below this line --------------------
 #
@@ -99,14 +100,13 @@ if(TOUPPER_ICU)
 	set(TOUPPER_LIBS ICU::uc ICU::i18n)
 	set(DEFS ${DEFS} "ENABLE_ICU")
 else ()
-	if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
-		# find_package(unofficial-utf8proc CONFIG REQUIRED)
-		find_library(LIBUTF8PROC NAMES utf8proc.lib)
-		set(TOUPPER_LIBS ${LIBUTF8PROC})
-	else()
-		find_package(utf8proc CONFIG REQUIRED)
-		set(TOUPPER_LIBS utf8proc::utf8proc)
-	endif()
+	# find_package(unofficial-utf8proc CONFIG REQUIRED)
+	# find_library(LIBUTF8PROC NAMES utf8proc.lib)
+	find_library(LIBUTF8PROC
+		NAMES utf8proc utf8proc.lib
+		HINTS /usr/lib/x86_64-linux-gnu ${VCPKG_LIB}
+	)
+	set(TOUPPER_LIBS ${LIBUTF8PROC})
 endif()
 
 if(ENABLE_DB_DEBUG)
@@ -124,7 +124,11 @@ set(XLSX_LIBS xlnt::xlnt)
 # gRPC 1.24 requires C++11, gRPC 1.53 requires 17
 # odb does not work on C++17 (throw)
 #
-set(CMAKE_CXX_STANDARD 17)
+if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
+	set(CMAKE_CXX_STANDARD 17)
+else()
+	set(CMAKE_CXX_STANDARD 14)
+endif()
 
 option(ENABLE_SQLITE "Build with Sqlite3" ON)
 option(ENABLE_PG "Build with Postgres}" OFF)
@@ -136,12 +140,11 @@ option(ENABLE_DB_DEBUG "Print database debug info to stderr" OFF)
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
-find_package(protobuf CONFIG REQUIRED)
 find_package(gRPC REQUIRED)
-
 set(GRPC_LIBS gRPC::grpc++)
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
+	find_package(protobuf CONFIG REQUIRED)
 	# vcpkg contains 2.4 with C++ 14 support but gRPC requires C++17
 	# Install ODB 2.6 manually from the zip archive into c:/lib, c:/mingw, c:/include
 	if(CMAKE_BUILD_TYPE STREQUAL "Debug")
@@ -155,8 +158,8 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
 		set(ODB_LIBODB_LIBRARIES "C:/lib/odb.lib")
 		set(ODB_LIBODB_INCLUDE_DIRS "C:/include")
 	endif ()
-
 else()
+	find_package(Protobuf REQUIRED)
 	if(ENABLE_SQLITE)
 		find_package(ODB REQUIRED OPTIONAL_COMPONENTS sqlite)
 	endif()
@@ -236,6 +239,7 @@ target_link_libraries(rcr PRIVATE ${OS_SPECIFIC_LIBS} gRPC::grpc++ protobuf::lib
 )
 target_compile_definitions(rcr PRIVATE ${DEFS})
 target_include_directories(rcr PRIVATE ${BACKEND_DB_INC} ${Protobuf_INCLUDE_DIRS} ${ODB_LIBODB_INCLUDE_DIRS} )
+set_target_properties(rcr PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 #
 # mkdb

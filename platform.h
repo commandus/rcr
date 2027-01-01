@@ -8,4 +8,11 @@
 #define SWAP_BYTES_8(x) be64toh(x)
 #endif
 
-#define PROTO_WITH_PRIMITIVE_FLAG_VERSION 7026000
+#include <google/protobuf/stubs/common.h>
+#if defined(PROTOBUF_VERSION)
+#define CURRENT_PROTO_VER PROTOBUF_VERSION
+#elif defined(GOOGLE_PROTOBUF_VERSION)
+#define CURRENT_PROTO_VER GOOGLE_PROTOBUF_VERSION
+#else
+#define CURRENT_PROTO_VER 0
+#endif

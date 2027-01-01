@@ -198,11 +198,6 @@ RcrImpl::RcrImpl(ServiceConfig *config)
 	mConfig = config;
 	mDb = odbconnect(config);
     printJSONOptions.add_whitespace = true;
-#if(PROTOBUF_VERSION < PROTO_WITH_PRIMITIVE_FLAG_VERSION)
-    printJSONOptions.always_print_primitive_fields = true;
-#else
-    printJSONOptions.always_print_fields_with_no_presence = true;
-#endif
     printJSONOptions.preserve_proto_field_names = true;
 
     int cnt = loginPlugins.load(config->pluginDirPath, &config->pluginOptions);

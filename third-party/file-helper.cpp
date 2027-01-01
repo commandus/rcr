@@ -9,17 +9,16 @@
 #else
 #include <sys/param.h>
 #include <fcntl.h>
-
 #include <ftw.h>
-
 #include <unistd.h>
-#include <stdlib.h>
+#include <cstdlib>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fts.h>
-#include <string.h>
-#include <errno.h>
+#include <cstring>
+#include <cerrno>
 #include <cstdio>
+#include <pwd.h>
 
 #define PATH_DELIMITER "/"
 

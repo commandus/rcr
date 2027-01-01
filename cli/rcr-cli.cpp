@@ -11,9 +11,10 @@
 
 #include "argtable3/argtable3.h"
 #include <grpc++/grpc++.h>
+#if (CURRENT_PROTO_VER >= 4022000)
 #include "absl/log/globals.h"
 #include "absl/log/initialize.h"
-
+#endif
 // i18n
 #include <libintl.h>
 #define _(String) gettext (String)
@@ -623,9 +624,10 @@ int main(int argc, char** argv)
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
 #endif
+#if (CURRENT_PROTO_VER >= 4022000)
     absl::InitializeLog();
     absl::SetMinLogLevel(absl::LogSeverityAtLeast::kFatal);
-
+#endif
 	ClientConfig config;
     config.load(argv[0]);
 	int r;

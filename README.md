@@ -952,7 +952,8 @@ cd vcpkg
 
 ```
 sudo apt install grpc-proto libgrpc++-dev libgrpc-dev protobuf-compiler-grpc protobuf-compiler libprotobuf-dev \
-libc-ares-dev odb libodb-sqlite-2.4 libicu-dev libmicrohttpd-dev gettext sqlite3 libsqlite3-dev libldap-dev libutf8proc-dev
+libc-ares-dev odb libodb-sqlite-2.4 libicu-dev libmicrohttpd-dev gettext sqlite3 libsqlite3-dev libldap-dev libutf8proc-dev \
+libutf8proc-dev libabsl-dev
 ```
 
 ```

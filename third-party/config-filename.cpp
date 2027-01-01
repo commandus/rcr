@@ -46,19 +46,19 @@ std::string getDefaultConfigFileName(
 )
 {
     // try to get in the current directory
-    if (filel::fileExists(filename))
+    if (file::fileExists(filename))
         return filename;
 
     // try to get in the /etc directory
     std::string r("/etc/" + filename);
-    if (filel::fileExists(r))
+    if (file::fileExists(r))
         return r;
 
     // try to get in the $HOME directory
     struct passwd *pw = getpwuid(getuid());
     const char *homedir = pw->pw_dir;
     r = std::string(homedir) + "/" + filename;
-    if (filel::fileExists(r))
+    if (file::fileExists(r))
         return r ;
 
     // try executable file folder
@@ -69,7 +69,7 @@ std::string getDefaultConfigFileName(
             last_slash_idx = p.rfind('\\');
         if (last_slash_idx != std::string::npos) {
             r = p.substr(0, last_slash_idx + 1) + filename;
-            if (filel::fileExists(r)) {
+            if (file::fileExists(r)) {
                 return r;
             }
         }

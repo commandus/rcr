@@ -25,4 +25,4 @@ add_executable(Google_Tests_run test-measure-unit.cpp
     ../BoxName.cpp
     ../example-plugins/login-ad.cpp
 )
-target_link_libraries(Google_Tests_run gtest gtest_main ${ICU_LIBS} ${Protobuf_LIBRARIES} ldap)
+target_link_libraries(Google_Tests_run gtest gtest_main ${TOUPPER_LIBS} ${Protobuf_LIBRARIES} ldap)

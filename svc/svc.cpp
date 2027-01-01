@@ -17,8 +17,10 @@
 
 #include <grpc++/server.h>
 #include <grpcpp/create_channel.h>
+#if (CURRENT_PROTO_VER >= 4022000)
 #include "absl/log/globals.h"
 #include "absl/log/initialize.h"
+#endif
 
 #include "svcconfig.h"
 #include "daemonize.h"
@@ -454,8 +456,10 @@ int main(int argc, char* argv[])
 	reslt = 0;
 	if (parseCmd(argc, argv, &config))
 		exit(CODE_WRONG_OPTIONS);
+#if (CURRENT_PROTO_VER >= 4022000)
     absl::InitializeLog();
     absl::SetMinLogLevel(svcVerbosity[config.verbosity]);
+#endif
 
     if (config.daemonize) {
         char wd[PATH_MAX];
