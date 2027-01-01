@@ -14,7 +14,32 @@ EXPORT_SHARED_FUNC int DLL_CALL_CONV initSqlite3(char *dbName, bool dontCheckCre
 EXPORT_SHARED_FUNC void DLL_CALL_CONV done();
 EXPORT_SHARED_FUNC void DLL_CALL_CONV freeBuffer(char* strOut);
 
-EXPORT_SHARED_FUNC int DLL_CALL_CONV login(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV login(
+    char *name, char *password,
+    bool* success, uint64_t* version, char **version_name, int *size_version_name
+);
+
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV clean(
+    int *resultCode
+);
+
+EXPORT_SHARED_FUNC int DLL_CALL_CONV importExcel(
+    char* symbol,
+    uint64_t prefix_box,
+    bool number_in_filename,
+    char *operation,
+    char* excel_file_name,
+    int *resultCode
+);
+
+EXPORT_SHARED_FUNC int DLL_CALL_CONV exportExcel(
+    char* query,
+    char* symbol,
+    char* excel_file_name_prefix,
+    int *resultCode
+);
+
+// EXPORT_SHARED_FUNC int DLL_CALL_CONV clogin(char *strIn, int sizeIn, char **strOut, int *sizeOut);
 EXPORT_SHARED_FUNC int DLL_CALL_CONV getDictionaries(char *strIn, int sizeIn, char **strOut, int *sizeOut);
 EXPORT_SHARED_FUNC int DLL_CALL_CONV getSettings(char *strIn, int sizeIn, char **strOut, int *sizeOut);
 EXPORT_SHARED_FUNC int DLL_CALL_CONV setSettings(char *strIn, int sizeIn, char **strOut, int *sizeOut);
@@ -29,11 +54,11 @@ EXPORT_SHARED_FUNC int DLL_CALL_CONV lsUser(char *strIn, int sizeIn, char **strO
 EXPORT_SHARED_FUNC int DLL_CALL_CONV chUser(char *strIn, int sizeIn, char **strOut, int *sizeOut);
 EXPORT_SHARED_FUNC int DLL_CALL_CONV chGroup(char *strIn, int sizeIn, char **strOut, int *sizeOut);
 EXPORT_SHARED_FUNC int DLL_CALL_CONV chGroupUser(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int DLL_CALL_CONV importExcel(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int DLL_CALL_CONV exportExcel(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+// EXPORT_SHARED_FUNC int DLL_CALL_CONV cimportExcel(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+// EXPORT_SHARED_FUNC int DLL_CALL_CONV cexportExcel(char *strIn, int sizeIn, char **strOut, int *sizeOut);
 EXPORT_SHARED_FUNC int DLL_CALL_CONV lsJournal(char *strIn, int sizeIn, char **strOut, int *sizeOut);
 EXPORT_SHARED_FUNC int DLL_CALL_CONV rmSymbolProperty(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int DLL_CALL_CONV clean(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+// EXPORT_SHARED_FUNC int DLL_CALL_CONV cclean(char *strIn, int sizeIn, char **strOut, int *sizeOut);
 
 #ifdef __cplusplus
 }
