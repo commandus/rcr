@@ -32,6 +32,12 @@ if(MSVC)
 	add_compile_options(/utf-8)
 endif()
 
+if(WIN32)
+	add_compile_definitions(
+			LIBODB_DYNAMIC_LIB
+			LIBODB_SQLITE_DYNAMIC_LIB
+	)
+endif()
 #
 # Setting up i18l & l10n
 # see https://stackoverflow.com/questions/10521635/using-intltool-with-cmake
@@ -144,13 +150,18 @@ set(GRPC_LIBS gRPC::grpc++)
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
 	# vcpkg contains 2.4 with C++ 14 support but gRPC requires C++17
 	# Install ODB 2.6 manually from the zip archive into c:/lib, c:/mingw, c:/include
-	set(ODB_LIBODB_LIBRARIES "C:/lib/odb.lib" "C:/lib/odb-sqlite.lib")
-	set(ODB_LIBODB_INCLUDE_DIRS "C:/include")
+	if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+		set(ODB_LIBODB_LIBRARIES "C:/lib/odbD.dll.lib")
+		set(ODB_LIBODB_INCLUDE_DIRS "C:/include/debug")
+	else ()
+		set(ODB_LIBODB_LIBRARIES "C:/lib/odb.lib")
+		set(ODB_LIBODB_INCLUDE_DIRS "C:/include")
+	endif ()
+
 else()
 	if(ENABLE_SQLITE)
 		find_package(ODB REQUIRED OPTIONAL_COMPONENTS sqlite)
 	endif()
-
 	if(ENABLE_PG)
 		find_package(ODB REQUIRED OPTIONAL_COMPONENTS pg)
 	endif()
@@ -169,8 +180,13 @@ if(ENABLE_SQLITE)
 	set(ODB_DATABASE "sqlite")
 	set(DEFS ${DEFS} "ENABLE_SQLITE")
 	if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
-		find_package(unofficial-sqlite3 CONFIG REQUIRED)
-		set(BACKEND_DB_LIB unofficial::sqlite3::sqlite3)
+		if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+			set(BACKEND_DB_LIB "C:/lib/odb-sqliteD.dll.lib" "C:/lib/sqlite3D.dll.lib")
+		else ()
+			set(BACKEND_DB_LIB "C:/lib/odb-sqlite.lib" "C:/lib/sqlite3.lib")
+		endif ()
+#		find_package(unofficial-sqlite3 CONFIG REQUIRED)
+#		set(BACKEND_DB_LIB unofficial::sqlite3::sqlite3)
 	else ()
 		find_package(SQLite3 REQUIRED)
 		set(BACKEND_DB_LIB ${SQLite3_LIBRARIES})
