@@ -32,12 +32,6 @@ if(MSVC)
 	add_compile_options(/utf-8)
 endif()
 
-if(WIN32)
-	add_compile_definitions(
-			LIBODB_DYNAMIC_LIB
-			LIBODB_SQLITE_DYNAMIC_LIB
-	)
-endif()
 #
 # Setting up i18l & l10n
 # see https://stackoverflow.com/questions/10521635/using-intltool-with-cmake
@@ -153,6 +147,10 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
 	if(CMAKE_BUILD_TYPE STREQUAL "Debug")
 		set(ODB_LIBODB_LIBRARIES "C:/lib/odbD.dll.lib")
 		set(ODB_LIBODB_INCLUDE_DIRS "C:/include/debug")
+		add_compile_definitions(
+			LIBODB_DYNAMIC_LIB LIBODB_SQLITE_DYNAMIC_LIB
+			LIBODB_SHARED LIBODB_SQLITE_SHARED
+		)
 	else ()
 		set(ODB_LIBODB_LIBRARIES "C:/lib/odb.lib")
 		set(ODB_LIBODB_INCLUDE_DIRS "C:/include")
