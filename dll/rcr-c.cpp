@@ -3,7 +3,8 @@
 #include "sqlite-helper.h"
 #include "utilstring.h"
 
-static RcrImpl *svc = nullptr;
+RcrImpl *svc = nullptr;
+
 static bool jsonNoProto = false;
 static google::protobuf::util::JsonParseOptions jsonParseOptions;
 static google::protobuf::util::JsonPrintOptions jsonPrintOptions;
@@ -365,138 +366,130 @@ EXPORT_SHARED_C_FUNC int DLL_CALL_CONV cardPush(char *strIn, int sizeIn, char **
 }
 */
 
-EXPORT_SHARED_C_FUNC int DLL_CALL_CONV getBox(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_FUNC int DLL_CALL_CONV getBox(
+    uint64_t start,
+    uint32_t depth,
+    uint64_t offset,
+    uint64_t size,
+    char **strOut,
+    int *sizeOut
+)
 {
     std::string retVal;
     rcr::BoxRequest request;
+    request.set_start(start);
+    request.set_depth(depth);
+    request.mutable_list()->set_offset(offset);
+    request.mutable_list()->set_size(size);
     rcr::BoxResponse response;
-
-    if (jsonNoProto) {
-        auto status = google::protobuf::util::JsonStringToMessage(strIn, &request, jsonParseOptions);
-        if (!status.ok())
-            return -1;
-        svc->getBox(nullptr, &request, &response);
-        status = google::protobuf::util::MessageToJsonString(response, &retVal, jsonPrintOptions);
-        if (!status.ok())
-            return -2;
-    } else {
-        if (!request.ParseFromArray(strIn, sizeIn))
-            return -1;
-        svc->getBox(nullptr, &request, &response);
-        if (!response.SerializeToString(&retVal))
-            return -2;
-    }
+    auto status = svc->getBox(nullptr, &request, &response);
+    if (!status.ok())
+        return status.error_code();
+    if (!response.SerializeToString(&retVal))
+        return -2;
     *sizeOut = static_cast<int>(retVal.size());
     *strOut = new char[*sizeOut];
     memcpy(*strOut, retVal.data(), *sizeOut);
     return 0;
 }
 
-EXPORT_SHARED_C_FUNC int DLL_CALL_CONV lsUser(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV lsUser(
+    uint64_t offset,
+    uint64_t size,
+    char **strOut, int *sizeOut)
 {
     std::string retVal;
     rcr::UserRequest request;
+    request.mutable_list()->set_offset(offset);
+    request.mutable_list()->set_size(size);
     rcr::UserResponse response;
-
-    if (jsonNoProto) {
-        auto status = google::protobuf::util::JsonStringToMessage(strIn, &request, jsonParseOptions);
-        if (!status.ok())
-            return -1;
-        svc->lsUser(nullptr, &request, &response);
-        status = google::protobuf::util::MessageToJsonString(response, &retVal, jsonPrintOptions);
-        if (!status.ok())
-            return -2;
-    } else {
-        if (!request.ParseFromArray(strIn, sizeIn))
-            return -1;
-        svc->lsUser(nullptr, &request, &response);
-        if (!response.SerializeToString(&retVal))
-            return -2;
-    }
+    auto status = svc->lsUser(nullptr, &request, &response);
+    if (!status.ok())
+        return -1;
+    if (!response.SerializeToString(&retVal))
+        return -2;
     *sizeOut = static_cast<int>(retVal.size());
     *strOut = new char[*sizeOut];
     memcpy(*strOut, retVal.data(), *sizeOut);
     return 0;
 }
 
-EXPORT_SHARED_C_FUNC int DLL_CALL_CONV chUser(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV chUser(
+    uint64_t id,
+    uint64_t token,
+    char *name,
+    char *password,
+    uint32_t rights, ///< 1- root, 0- ordinal user
+    char* operation,
+    char **strOut,
+    int *sizeOut
+)
 {
     std::string retVal;
     rcr::UserRequest request;
+    request.mutable_value()->set_id(id);
+    request.mutable_value()->set_token(token);
+    request.mutable_value()->set_name(name);
+    request.mutable_value()->set_password(password);
+    request.mutable_value()->set_rights(rights);
+    request.set_operationsymbol(operation);
     rcr::OperationResponse response;
 
-    if (jsonNoProto) {
-        auto status = google::protobuf::util::JsonStringToMessage(strIn, &request, jsonParseOptions);
-        if (!status.ok())
-            return -1;
-        svc->chUser(nullptr, &request, &response);
-        status = google::protobuf::util::MessageToJsonString(response, &retVal, jsonPrintOptions);
-        if (!status.ok())
-            return -2;
-    } else {
-        if (!request.ParseFromArray(strIn, sizeIn))
-            return -1;
-        svc->chUser(nullptr, &request, &response);
-        if (!response.SerializeToString(&retVal))
-            return -2;
-    }
+    auto status = svc->chUser(nullptr, &request, &response);
+    if (!status.ok())
+        return -1;
+
+    if (!response.SerializeToString(&retVal))
+        return -2;
     *sizeOut = static_cast<int>(retVal.size());
     *strOut = new char[*sizeOut];
     memcpy(*strOut, retVal.data(), *sizeOut);
     return 0;
 }
 
-EXPORT_SHARED_C_FUNC int DLL_CALL_CONV chGroup(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV chGroup(
+    uint64_t id,
+    char *name,
+    char* operation,        ///< +, -, =
+    int *resultCode
+)
 {
     std::string retVal;
     rcr::GroupRequest request;
+    request.mutable_value()->set_id(id);
+    request.mutable_value()->set_name(name);
+    request.set_operationsymbol(operation);
     rcr::OperationResponse response;
 
-    if (jsonNoProto) {
-        auto status = google::protobuf::util::JsonStringToMessage(strIn, &request, jsonParseOptions);
-        if (!status.ok())
-            return -1;
-        svc->chGroup(nullptr, &request, &response);
-        status = google::protobuf::util::MessageToJsonString(response, &retVal, jsonPrintOptions);
-        if (!status.ok())
-            return -2;
-    } else {
-        if (!request.ParseFromArray(strIn, sizeIn))
-            return -1;
-        svc->chGroup(nullptr, &request, &response);
-        if (!response.SerializeToString(&retVal))
-            return -2;
-    }
-    *sizeOut = static_cast<int>(retVal.size());
-    *strOut = new char[*sizeOut];
-    memcpy(*strOut, retVal.data(), *sizeOut);
+    auto status = svc->chGroup(nullptr, &request, &response);
+    if (!status.ok())
+        return -1;
+    if (resultCode)
+        *resultCode = response.code();
     return 0;
 }
 
-EXPORT_SHARED_C_FUNC int DLL_CALL_CONV chGroupUser(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV chGroupUser(
+    uint64_t id,
+    uint64_t group_id,
+    uint64_t user_id,
+    char* operation,        ///< +, -, =
+    int *resultCode
+)
 {
     std::string retVal;
     rcr::GroupUserRequest request;
+    request.mutable_value()->set_id(id);
+    request.mutable_value()->set_group_id(group_id);
+    request.mutable_value()->set_user_id(user_id);
+    request.set_operationsymbol(operation);
     rcr::OperationResponse response;
 
-    if (jsonNoProto) {
-        auto status = google::protobuf::util::JsonStringToMessage(strIn, &request, jsonParseOptions);
-        if (!status.ok())
-            return -1;
-        svc->chGroupUser(nullptr, &request, &response);
-        status = google::protobuf::util::MessageToJsonString(response, &retVal, jsonPrintOptions);
-        if (!status.ok())
-            return -2;
-    } else {
-        if (!request.ParseFromArray(strIn, sizeIn))
-            return -1;
-        svc->chGroupUser(nullptr, &request, &response);
-        if (!response.SerializeToString(&retVal))
-            return -2;
-    }
-    *sizeOut = static_cast<int>(retVal.size());
-    *strOut = new char[*sizeOut];
-    memcpy(*strOut, retVal.data(), *sizeOut);
+    auto status = svc->chGroupUser(nullptr, &request, &response);
+    if (!status.ok())
+        return -1;
+    if (resultCode)
+        *resultCode = response.code();
     return 0;
 }
 
@@ -526,33 +519,6 @@ EXPORT_SHARED_FUNC int DLL_CALL_CONV importExcel(
     return 0;
 }
 
-EXPORT_SHARED_C_FUNC int DLL_CALL_CONV cimportExcel(char *strIn, int sizeIn, char **strOut, int *sizeOut)
-{
-    std::string retVal;
-    rcr::ImportExcelRequest request;
-    rcr::OperationResponse response;
-
-    if (jsonNoProto) {
-        auto status = google::protobuf::util::JsonStringToMessage(strIn, &request, jsonParseOptions);
-        if (!status.ok())
-            return -1;
-        svc->importExcel(nullptr, &request, &response);
-        status = google::protobuf::util::MessageToJsonString(response, &retVal, jsonPrintOptions);
-        if (!status.ok())
-            return -2;
-    } else {
-        if (!request.ParseFromArray(strIn, sizeIn))
-            return -1;
-        svc->importExcel(nullptr, &request, &response);
-        if (!response.SerializeToString(&retVal))
-            return -2;
-    }
-    *sizeOut = static_cast<int>(retVal.size());
-    *strOut = new char[*sizeOut];
-    memcpy(*strOut, retVal.data(), *sizeOut);
-    return 0;
-}
-
 EXPORT_SHARED_C_FUNC int DLL_CALL_CONV exportExcel(
     char* query,
     char* symbol,
@@ -577,84 +543,53 @@ EXPORT_SHARED_C_FUNC int DLL_CALL_CONV exportExcel(
     return 0;
 }
 
-EXPORT_SHARED_C_FUNC int DLL_CALL_CONV cexportExcel(char *strIn, int sizeIn, char **strOut, int *sizeOut)
-{
-    std::string retVal;
-    rcr::ExportExcelRequest request;
-    rcr::ExportExcelResponse response;
-
-    if (jsonNoProto) {
-        auto status = google::protobuf::util::JsonStringToMessage(strIn, &request, jsonParseOptions);
-        if (!status.ok())
-            return -1;
-        svc->exportExcel(nullptr, &request, &response);
-        status = google::protobuf::util::MessageToJsonString(response, &retVal, jsonPrintOptions);
-        if (!status.ok())
-            return -2;
-    } else {
-        if (!request.ParseFromArray(strIn, sizeIn))
-            return -1;
-        svc->exportExcel(nullptr, &request, &response);
-        if (!response.SerializeToString(&retVal))
-            return -2;
-    }
-    *sizeOut = static_cast<int>(retVal.size());
-    *strOut = new char[*sizeOut];
-    memcpy(*strOut, retVal.data(), *sizeOut);
-    return 0;
-}
-
-EXPORT_SHARED_C_FUNC int DLL_CALL_CONV lsJournal(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV lsJournal(
+    uint64_t box_id,                              ///< filter by box
+    uint64_t card_id,                             ///< filter by card
+    uint64_t offset,
+    uint64_t size,
+    char **strOut,
+    int *sizeOut
+)
 {
     std::string retVal;
     rcr::JournalRequest request;
+    request.set_box_id(box_id);
+    request.set_card_id(card_id);
+    request.mutable_list()->set_offset(offset);
+    request.mutable_list()->set_size(size);
     rcr::JournalResponse response;
 
-    if (jsonNoProto) {
-        auto status = google::protobuf::util::JsonStringToMessage(strIn, &request, jsonParseOptions);
-        if (!status.ok())
-            return -1;
-        svc->lsJournal(nullptr, &request, &response);
-        status = google::protobuf::util::MessageToJsonString(response, &retVal, jsonPrintOptions);
-        if (!status.ok())
-            return -2;
-    } else {
-        if (!request.ParseFromArray(strIn, sizeIn))
-            return -1;
-        svc->lsJournal(nullptr, &request, &response);
-        if (!response.SerializeToString(&retVal))
-            return -2;
-    }
+    auto status = svc->lsJournal(nullptr, &request, &response);
+    if (!status.ok())
+        return -1;
+    if (!response.SerializeToString(&retVal))
+        return -2;
     *sizeOut = static_cast<int>(retVal.size());
     *strOut = new char[*sizeOut];
     memcpy(*strOut, retVal.data(), *sizeOut);
     return 0;
 }
 
-EXPORT_SHARED_C_FUNC int DLL_CALL_CONV rmSymbolProperty(char *strIn, int sizeIn, char **strOut, int *sizeOut)
+EXPORT_SHARED_C_FUNC int DLL_CALL_CONV rmSymbolProperty(
+    uint64_t id,                              ///< identifier
+    uint64_t property_type_id,
+    uint64_t symbol_id,
+    int *resultCode
+)
 {
     std::string retVal;
     rcr::SymbolPropertyRequest request;
+    request.mutable_symbol_property()->set_id(id);
+    request.mutable_symbol_property()->set_property_type_id(property_type_id);
+    request.mutable_symbol_property()->set_symbol_id(symbol_id);
     rcr::OperationResponse response;
 
-    if (jsonNoProto) {
-        auto status = google::protobuf::util::JsonStringToMessage(strIn, &request, jsonParseOptions);
-        if (!status.ok())
-            return -1;
-        svc->rmSymbolProperty(nullptr, &request, &response);
-        status = google::protobuf::util::MessageToJsonString(response, &retVal, jsonPrintOptions);
-        if (!status.ok())
-            return -2;
-    } else {
-        if (!request.ParseFromArray(strIn, sizeIn))
-            return -1;
-        svc->rmSymbolProperty(nullptr, &request, &response);
-        if (!response.SerializeToString(&retVal))
-            return -2;
-    }
-    *sizeOut = static_cast<int>(retVal.size());
-    *strOut = new char[*sizeOut];
-    memcpy(*strOut, retVal.data(), *sizeOut);
+    auto status = svc->rmSymbolProperty(nullptr, &request, &response);
+    if (!status.ok())
+        return -1;
+    if (resultCode)
+        *resultCode = response.code();
     return 0;
 }
 
@@ -671,31 +606,3 @@ EXPORT_SHARED_C_FUNC int DLL_CALL_CONV clean(int *resultCode)
         *resultCode = response.code();
     return 0;
 }
-
-EXPORT_SHARED_C_FUNC int DLL_CALL_CONV cclean(char *strIn, int sizeIn, char **strOut, int *sizeOut)
-{
-    std::string retVal;
-    rcr::CleanRequest request;
-    rcr::OperationResponse response;
-
-    if (jsonNoProto) {
-        auto status = google::protobuf::util::JsonStringToMessage(strIn, &request, jsonParseOptions);
-        if (!status.ok())
-            return -1;
-        svc->clean(nullptr, &request, &response);
-        status = google::protobuf::util::MessageToJsonString(response, &retVal, jsonPrintOptions);
-        if (!status.ok())
-            return -2;
-    } else {
-        if (!request.ParseFromArray(strIn, sizeIn))
-            return -1;
-        svc->clean(nullptr, &request, &response);
-        if (!response.SerializeToString(&retVal))
-            return -2;
-    }
-    *sizeOut = static_cast<int>(retVal.size());
-    *strOut = new char[*sizeOut];
-    memcpy(*strOut, retVal.data(), *sizeOut);
-    return 0;
-}
-

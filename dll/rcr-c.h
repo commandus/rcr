@@ -39,7 +39,6 @@ EXPORT_SHARED_FUNC int DLL_CALL_CONV exportExcel(
     int *resultCode
 );
 
-// EXPORT_SHARED_FUNC int DLL_CALL_CONV clogin(char *strIn, int sizeIn, char **strOut, int *sizeOut);
 EXPORT_SHARED_FUNC int DLL_CALL_CONV getDictionaries(char *strIn, int sizeIn, char **strOut, int *sizeOut);
 EXPORT_SHARED_FUNC int DLL_CALL_CONV getSettings(char *strIn, int sizeIn, char **strOut, int *sizeOut);
 EXPORT_SHARED_FUNC int DLL_CALL_CONV setSettings(char *strIn, int sizeIn, char **strOut, int *sizeOut);
@@ -48,17 +47,60 @@ EXPORT_SHARED_FUNC int DLL_CALL_CONV getCard(char *strIn, int sizeIn, char **str
 EXPORT_SHARED_FUNC int DLL_CALL_CONV chCard(char *strIn, int sizeIn, char **strOut, int *sizeOut);
 EXPORT_SHARED_FUNC int DLL_CALL_CONV chBox(char *strIn, int sizeIn, char **strOut, int *sizeOut);
 EXPORT_SHARED_FUNC int DLL_CALL_CONV cardQuery(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-// EXPORT_SHARED_FUNC int DLL_CALL_CONV cardPush(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int DLL_CALL_CONV getBox(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int DLL_CALL_CONV lsUser(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int DLL_CALL_CONV chUser(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int DLL_CALL_CONV chGroup(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int DLL_CALL_CONV chGroupUser(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-// EXPORT_SHARED_FUNC int DLL_CALL_CONV cimportExcel(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-// EXPORT_SHARED_FUNC int DLL_CALL_CONV cexportExcel(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int DLL_CALL_CONV lsJournal(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int DLL_CALL_CONV rmSymbolProperty(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-// EXPORT_SHARED_FUNC int DLL_CALL_CONV cclean(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV getBox(
+    uint64_t start,
+    uint32_t depth,
+    uint64_t offset,
+    uint64_t size,
+    char **strOut,
+    int *sizeOut
+);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV lsUser(
+    uint64_t offset,
+    uint64_t size,
+    char **strOut,
+    int *sizeOut
+);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV chUser(
+    uint64_t id,
+    uint64_t token,
+    char *name,
+    char *password,
+    uint32_t rights,        ///< 1- root, 0- ordinal user
+    char* operation,        ///< +, -, =
+    char **strOut,
+    int *sizeOut
+);
+
+EXPORT_SHARED_FUNC int DLL_CALL_CONV chGroup(
+    uint64_t id,
+    char *name,
+    char* operation,        ///< +, -, =
+    int *resultCode
+);
+
+EXPORT_SHARED_FUNC int DLL_CALL_CONV chGroupUser(
+    uint64_t id,
+    uint64_t group_id,
+    uint64_t user_id,
+    char* operation,        ///< +, -, =
+    int *resultCode
+);
+
+EXPORT_SHARED_FUNC int DLL_CALL_CONV lsJournal(
+    uint64_t box_id,                              ///< filter by box
+    uint64_t card_id,                             ///< filter by card
+    uint64_t offset,
+    uint64_t size,
+    char **strOut,
+    int *sizeOut
+);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV rmSymbolProperty(
+    uint64_t id,                              ///< identifier
+    uint64_t property_type_id,
+    uint64_t symbol_id,
+    int *resultCode
+);
 
 #ifdef __cplusplus
 }

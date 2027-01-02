@@ -298,7 +298,10 @@ target_include_directories(rcr-cli PRIVATE ${BACKEND_DB_INC} ${Protobuf_INCLUDE_
 #
 # C wrapper for Delphi shared library (DLL)
 #
-add_library(rcr-c SHARED dll/rcr-c.cpp dll/rcr-loadable.cpp
+add_library(rcr-c SHARED
+	dll/rcr-c.cpp
+	dll/rcr-cp.cpp
+	dll/rcr-loadable.cpp
 	svc/svcconfig.cpp
 	svc/svcImpl.cpp
 	svc/passphrase.cpp
