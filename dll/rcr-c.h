@@ -15,8 +15,12 @@ EXPORT_SHARED_FUNC void DLL_CALL_CONV done();
 EXPORT_SHARED_FUNC void DLL_CALL_CONV freeBuffer(char* strOut);
 
 EXPORT_SHARED_FUNC int DLL_CALL_CONV login(
-    char *name, char *password,
-    bool* success, uint64_t* version, char **version_name, int *size_version_name
+    char *name,
+    char *password,
+    bool* success,
+    uint64_t* version,
+    char **version_name,
+    int *size_version_name
 );
 
 EXPORT_SHARED_C_FUNC int DLL_CALL_CONV clean(
@@ -39,13 +43,42 @@ EXPORT_SHARED_FUNC int DLL_CALL_CONV exportExcel(
     int *resultCode
 );
 
-EXPORT_SHARED_FUNC int DLL_CALL_CONV getDictionaries(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int DLL_CALL_CONV getSettings(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV getDictionaries(
+    char **strOut,
+    int *sizeOut
+);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV getSettings(
+    char **strOut,
+    int *sizeOut
+);
 EXPORT_SHARED_FUNC int DLL_CALL_CONV setSettings(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int DLL_CALL_CONV chPropertyType(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int DLL_CALL_CONV getCard(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int DLL_CALL_CONV chCard(char *strIn, int sizeIn, char **strOut, int *sizeOut);
-EXPORT_SHARED_FUNC int DLL_CALL_CONV chBox(char *strIn, int sizeIn, char **strOut, int *sizeOut);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV chPropertyType(
+    uint64_t id,
+    char* key,
+    char* description,
+    char* operation,
+    int *resultCode,
+    uint64_t *retId
+);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV getCard(
+    uint64_t id,
+    char **strOut,
+    int *sizeOut
+);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV chCard(
+    char *strIn,
+    int sizeIn,
+    int *resultCode,
+    uint64_t *retId
+);
+EXPORT_SHARED_FUNC int DLL_CALL_CONV chBox(
+    uint64_t id,            ///< in chBox() reserved for '=' operation when a new box assigned
+    uint64_t box_id,
+    char* name,
+    char* operation,        ///< +, -, =
+    int *resultCode,
+    uint64_t *retId
+);
 EXPORT_SHARED_FUNC int DLL_CALL_CONV cardQuery(char *strIn, int sizeIn, char **strOut, int *sizeOut);
 EXPORT_SHARED_FUNC int DLL_CALL_CONV getBox(
     uint64_t start,
@@ -76,7 +109,8 @@ EXPORT_SHARED_FUNC int DLL_CALL_CONV chGroup(
     uint64_t id,
     char *name,
     char* operation,        ///< +, -, =
-    int *resultCode
+    int *resultCode,
+    uint64_t *retId
 );
 
 EXPORT_SHARED_FUNC int DLL_CALL_CONV chGroupUser(
@@ -84,7 +118,8 @@ EXPORT_SHARED_FUNC int DLL_CALL_CONV chGroupUser(
     uint64_t group_id,
     uint64_t user_id,
     char* operation,        ///< +, -, =
-    int *resultCode
+    int *resultCode,
+    uint64_t *retId
 );
 
 EXPORT_SHARED_FUNC int DLL_CALL_CONV lsJournal(
